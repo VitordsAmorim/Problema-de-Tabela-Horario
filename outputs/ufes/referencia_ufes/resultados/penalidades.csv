@@ -164,8 +164,9 @@ ALG_20232,estabilidade_horario,Estabilidade de horário,TEOCOMP,,,1.0,5.0,5.0,H�
 ALG_20232,estabilidade_horario,Estabilidade de horário,TOPESPIA,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=15h-17h, 17h-19h; modal=15h-17h (1 de 2)"
 ALG_20232,estabilidade_horario,Estabilidade de horário,VGACC,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=11h-13h, 13h-15h; modal=11h-13h (1 de 2)"
 ALG_20232,janelas_professor,Períodos vagos entre aulas do professor,Alex,Quinta,11h-13h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 09h-11h, 13h-15h"
-ALG_20232,janelas_professor,Períodos vagos entre aulas do professor,Alex,Sexta,11h-13h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 07h-09h, 09h-11h, 15h-17h, 17h-19h"
-ALG_20232,janelas_professor,Períodos vagos entre aulas do professor,Alex,Sexta,13h-15h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 07h-09h, 09h-11h, 15h-17h, 17h-19h"
+ALG_20232,janelas_professor,Períodos vagos entre aulas do professor,Alex,Sexta,11h-13h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 07h-09h, 09h-11h, 17h-19h"
+ALG_20232,janelas_professor,Períodos vagos entre aulas do professor,Alex,Sexta,13h-15h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 07h-09h, 09h-11h, 17h-19h"
+ALG_20232,janelas_professor,Períodos vagos entre aulas do professor,Alex,Sexta,15h-17h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 07h-09h, 09h-11h, 17h-19h"
 ALG_20232,janelas_professor,Períodos vagos entre aulas do professor,AlexRosa,Terça,09h-11h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 07h-09h, 17h-19h"
 ALG_20232,janelas_professor,Períodos vagos entre aulas do professor,AlexRosa,Terça,11h-13h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 07h-09h, 17h-19h"
 ALG_20232,janelas_professor,Períodos vagos entre aulas do professor,AlexRosa,Terça,13h-15h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 07h-09h, 17h-19h"
@@ -176,6 +177,8 @@ ALG_20232,janelas_professor,Períodos vagos entre aulas do professor,Clayton,Ter
 ALG_20232,janelas_professor,Períodos vagos entre aulas do professor,Clayton,Quinta,11h-13h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 09h-11h, 17h-19h"
 ALG_20232,janelas_professor,Períodos vagos entre aulas do professor,Clayton,Quinta,13h-15h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 09h-11h, 17h-19h"
 ALG_20232,janelas_professor,Períodos vagos entre aulas do professor,Clayton,Quinta,15h-17h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 09h-11h, 17h-19h"
+ALG_20232,janelas_professor,Períodos vagos entre aulas do professor,Dayan,Quinta,13h-15h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 11h-13h, 17h-19h"
+ALG_20232,janelas_professor,Períodos vagos entre aulas do professor,Dayan,Quinta,15h-17h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 11h-13h, 17h-19h"
 ALG_20232,janelas_professor,Períodos vagos entre aulas do professor,Gio,Sexta,11h-13h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 09h-11h, 15h-17h, 17h-19h"
 ALG_20232,janelas_professor,Períodos vagos entre aulas do professor,Gio,Sexta,13h-15h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 09h-11h, 15h-17h, 17h-19h"
 ALG_20232,janelas_professor,Períodos vagos entre aulas do professor,Helder,Segunda,15h-17h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 13h-15h, 17h-19h"
@@ -201,7 +204,7 @@ ALG_20232,compactacao_curriculo,Compactação do currículo,CC_5,Segunda,13h-15h
 ALG_20232,compactacao_curriculo,Compactação do currículo,CC_5,Terça,09h-11h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,"encontros no dia: 09h-11h, 13h-15h"
 ALG_20232,compactacao_curriculo,Compactação do currículo,CC_5,Terça,13h-15h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,"encontros no dia: 09h-11h, 13h-15h"
 ALG_20232,compactacao_curriculo,Compactação do currículo,CC_5,Sexta,07h-09h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 07h-09h
-ALG_20232,sobrecarga_professor,Sobrecarga do professor,Alex,Sexta,,1.0,1000.0,1000.0,Professor atua no matutino e no noturno do mesmo dia.,"matutino=07h-09h, 09h-11h; noturno=15h-17h, 17h-19h"
+ALG_20232,sobrecarga_professor,Sobrecarga do professor,Alex,Sexta,,1.0,1000.0,1000.0,Professor atua no matutino e no noturno do mesmo dia.,"matutino=07h-09h, 09h-11h; noturno=17h-19h"
 ALG_20232,sobrecarga_professor,Sobrecarga do professor,Alex,Quarta,,1.0,1000.0,1000.0,Professor atua no noturno e no matutino do dia seguinte.,Quarta 15h-17h → Quinta 09h-11h
 ALG_20232,sobrecarga_professor,Sobrecarga do professor,Gio,Sexta,,1.0,1000.0,1000.0,Professor atua no matutino e no noturno do mesmo dia.,"matutino=09h-11h; noturno=15h-17h, 17h-19h"
 ALG_20232,sobrecarga_professor,Sobrecarga do professor,Juliana,Quarta,,1.0,1000.0,1000.0,Professor atua no noturno e no matutino do dia seguinte.,Quarta 15h-17h → Quinta 09h-11h

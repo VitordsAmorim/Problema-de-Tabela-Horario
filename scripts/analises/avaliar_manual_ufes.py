@@ -16,7 +16,7 @@ from timetable.experiments.artefatos import (  # noqa: E402
     escrever_json,
     sha256_arquivo,
 )
-from timetable.experiments.referencia_ufes import manual_txt  # noqa: E402
+from timetable.experiments.referencia_ufes import alegre, manual_txt  # noqa: E402
 from timetable.problems.ufes.contexto import montar_contexto  # noqa: E402
 from timetable.problems.ufes.evaluation.pesos import carregar_perfil_pesos  # noqa: E402
 
@@ -72,6 +72,9 @@ def main() -> int:
             f"{instancia.stem}: {resultado['aulas_no_txt']} aulas, "
             f"{resultado['atribuicoes_factiveis']}/{len(cenarios)} atribuições factíveis."
         )
+        if docentes := resultado["docentes_por_disciplina"]:
+            escolhas = ", ".join(f"{c} = {p}" for c, p in docentes.items())
+            print(f"  Docente por disciplina: {escolhas}")
         if resultado["fo_manual"] is not None:
             print(f"  FO Manual = {resultado['fo_manual']:g}")
         else:
@@ -100,7 +103,9 @@ def main() -> int:
             "python": platform.python_version(),
             "maquina": platform.node(),
             "modelo_sha256": assinatura_modelo(),
-            "codigo": [identificar(Path(__file__)), identificar(Path(manual_txt.__file__))],
+            "codigo": [
+                identificar(Path(p)) for p in (__file__, manual_txt.__file__, alegre.__file__)
+            ],
             "pesos": {
                 "arquivo": arquivo_pesos.as_posix(),
                 "sha256": perfil["sha256"],

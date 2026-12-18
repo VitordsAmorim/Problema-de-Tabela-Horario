@@ -22,6 +22,13 @@ Simone na quarta. O avaliador da UFES confirmou 94 e 79 aulas factíveis, com FO
 12.685 e 9.175, respectivamente. A origem de cada ajuste fica registrada para confronto
 com a oferta histórica. [Referência Manual](outputs/ufes/referencia_ufes/README.md#grades-recebidas-de-alegre).
 
+Na revisão seguinte, Edmar esclareceu que a reconstrução pode adotar um único docente
+por disciplina. O autor escolheu o primeiro nome da instância para todos os encontros.
+Em 2023/2, Larice assume `INTROINFO` e Dayan assume `PROG1SI`. Três janelas docentes
+adicionais elevam a FO de 12.685 para 12.835. Em 2024/1, Gio assume as duas aulas de
+`FPW` e a FO permanece em 9.175. As duas grades continuam factíveis.
+[Diagnóstico anterior por encontro](outputs/ufes/referencia_ufes/historico/diagnostico_manual_alegre_por_encontro.json).
+
 ## 17/12/2026 — Revisão do treino do BRKGA de uma chave no ITC
 
 O autor aprovou restringir a RCL de 2–8 para 3–8 somente neste braço.

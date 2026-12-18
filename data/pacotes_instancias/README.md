@@ -257,6 +257,7 @@ Em VIX_20262, por exemplo, a FO da referência projetada é 1.535 e a do Manual 
 As comparações com o Manual usam as mesmas entradas e pesos e conservam as premissas de
 salas, malha de duas horas, perfis e vínculos. Em Alegre, os TXT recebidos do professor
 Edmar estão em `ALG_20232/fontes_originais/` e `ALG_20241/fontes_originais/` sob `ufes/`.
-O cálculo do `gap_M` em 2023/2 aguarda a identificação dos docentes. Em 2024/1, a
-grade recebida apresenta conflitos de sala e uma divergência de horário fixo.
+As referências reconstruídas usam um professor por disciplina, pelo primeiro nome da
+instância. A FO é 12.835 em 2023/2 e 9.175 em 2024/1. A referência de 2024/1 inclui
+os ajustes de sala e de horário que resolvem os conflitos do TXT recebido.
 [Resultados e premissas do Manual](../../outputs/ufes/referencia_ufes/README.md#grades-recebidas-de-alegre).

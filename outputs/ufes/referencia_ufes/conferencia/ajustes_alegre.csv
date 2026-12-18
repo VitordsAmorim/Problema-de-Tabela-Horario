@@ -1,13 +1,7 @@
 instancia,curso,recurso_recebido,dia_recebido,horario_recebido,recurso_adotado,dia_adotado,horario_adotado,professor_adotado
-ALG_20232,INTROINFO,lab1,2,5,lab1,2,5,Larice
-ALG_20232,INTROINFO,lab1,4,4,lab1,4,4,Alex
-ALG_20232,PROG1SI,lab1,0,5,lab1,0,5,Dayan
-ALG_20232,PROG1SI,lab1,3,5,lab1,3,5,Edmar
 ALG_20241,LOGCOMP1,S4,3,3,S4,4,0,
 ALG_20241,ALGNUM,S4,3,2,S9,3,2,
 ALG_20241,ALGNUM,S4,4,2,S9,4,2,
 ALG_20241,LINAUT,S4,3,3,S9,3,3,
 ALG_20241,LINAUT,S4,4,3,S9,4,3,
 ALG_20241,EMPRENDCC,S4,1,2,S4,3,3,
-ALG_20241,FPW,lab1,0,4,lab1,0,4,Gio
-ALG_20241,FPW,lab1,2,4,lab1,2,4,Simone

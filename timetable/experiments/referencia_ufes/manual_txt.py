@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from itertools import product
 from pathlib import Path
 from typing import Any
 
+from timetable.experiments.referencia_ufes.alegre import docente_da_disciplina
 from timetable.problems.ufes.contexto import ContextoPipeline
 from timetable.problems.ufes.domain.recursos import Recurso
 from timetable.problems.ufes.domain.slots import Periodo
@@ -23,7 +24,9 @@ class Encontro:
     professores: tuple[str, ...]
 
 
-def _ler_encontros(fonte: Path, ctx: ContextoPipeline) -> dict[str, Encontro]:
+def _ler_encontros(
+    fonte: Path, ctx: ContextoPipeline,
+) -> tuple[dict[str, Encontro], dict[str, str]]:
     """Associa as linhas às aulas, preservando inclusive fixações descumpridas."""
     problema = ctx.problema
     recursos = {s.codigo: Recurso("SALA", s.codigo, s.capacidade) for s in problema.salas.values()}
@@ -51,12 +54,19 @@ def _ler_encontros(fonte: Path, ctx: ContextoPipeline) -> dict[str, Encontro]:
         professores = tuple(informado or elegiveis)
         por_curso[curso].append(Encontro(numero, periodo, recursos[sala], professores))
 
+    docentes_por_disciplina = {}
     for curso in problema.cursos.values():
-        recebidas = len(por_curso[curso.codigo])
+        encontros = por_curso[curso.codigo]
+        recebidas = len(encontros)
         if recebidas != curso.aulas:
             raise ValueError(
                 f"{curso.codigo}: {recebidas} encontros no TXT, esperados {curso.aulas}"
             )
+        if problema.nome.startswith("ALG-") and len(curso.professores) > 1:
+            informados = (e.professores[0] for e in encontros if len(e.professores) == 1)
+            docente = docente_da_disciplina(curso, informados)
+            docentes_por_disciplina[curso.codigo] = docente
+            por_curso[curso.codigo] = [replace(e, professores=(docente,)) for e in encontros]
 
     por_aula: dict[str, Encontro] = {}
     for aula in ctx.aulas:
@@ -75,12 +85,12 @@ def _ler_encontros(fonte: Path, ctx: ContextoPipeline) -> dict[str, Encontro]:
     for aula in ctx.aulas:
         if aula.id_aula not in por_aula:
             por_aula[aula.id_aula] = por_curso[aula.codigo_curso].pop()
-    return por_aula
+    return por_aula, docentes_por_disciplina
 
 
 def avaliar_manual_txt(fonte: Path, ctx: ContextoPipeline) -> dict[str, Any]:
-    """Valida toda atribuição compatível com os docentes informados ou elegíveis."""
-    encontros = _ler_encontros(fonte, ctx)
+    """Avalia o TXT com o critério de docência do campus e as restrições da UFES."""
+    encontros, docentes_por_disciplina = _ler_encontros(fonte, ctx)
     ambiguos = {a: e for a, e in encontros.items() if len(e.professores) > 1}
     atribuicoes = []
     for escolha in product(*(e.professores for e in encontros.values())):
@@ -112,6 +122,7 @@ def avaliar_manual_txt(fonte: Path, ctx: ContextoPipeline) -> dict[str, Any]:
         "disciplinas": len(ctx.problema.cursos),
         "aulas_esperadas": len(ctx.aulas),
         "aulas_no_txt": len(encontros),
+        "docentes_por_disciplina": docentes_por_disciplina,
         "docencia_a_confirmar": {
             aula: {
                 "linha": e.linha,

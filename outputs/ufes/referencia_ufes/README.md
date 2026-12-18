@@ -65,44 +65,42 @@ substituir a avaliação corrente nem permitir comparação entre entradas difer
 Em 17/12/2026, o professor Edmar enviou ao autor as grades de 2023/2 e 2024/1. Os pacotes
 de cada instância preservam os bytes dos originais. Cada linha informa disciplina, recurso,
 dia e horário, com índices a partir de zero. O TXT avaliado em Vitória contém também uma
-quinta coluna com o professor. Para Alegre, o cadastro identifica o docente quando há um
-único elegível. Nos demais encontros, o diagnóstico considera cada atribuição permitida
-pelo modelo, mantendo os horários e os recursos recebidos.
+quinta coluna com o professor. Segundo Edmar, um único professor pode representar toda a
+disciplina no Manual de Alegre. Quando o TXT omite a docência, a reconstrução e a
+conferência usam o primeiro professor listado na instância em todos os encontros. Um
+docente informado vale para a disciplina inteira. Esse critério se aplica à referência Manual.
 [TXT de 2023/2](../../../data/pacotes_instancias/ufes/ALG_20232/fontes_originais/ALG_20232_SolManual.txt) ·
 [TXT de 2024/1](../../../data/pacotes_instancias/ufes/ALG_20241/fontes_originais/ALG_20241_SolManual.txt).
 
 | Referência adotada | Disciplinas | Aulas alocadas / previstas | Violações obrigatórias | FO |
 |---|---:|---:|---:|---:|
-| [ALG_20232](solucoes/ALG_20232.txt) | 50 | 94/94 | 0 | 12.685 |
+| [ALG_20232](solucoes/ALG_20232.txt) | 50 | 94/94 | 0 | 12.835 |
 | [ALG_20241](solucoes/ALG_20241.txt) | 43 | 79/79 | 0 | 9.175 |
 
-Em 2023/2, a reconstrução conserva todos os dias, horários e recursos enviados. O cadastro
-determina o docente de 90 encontros. Para os demais, o autor adotou Larice na quarta (5) e
-Alex na sexta (4) em `INTROINFO`, e Dayan na segunda (5) e Edmar na quinta (5) em `PROG1SI`.
-As 16 atribuições possíveis são factíveis no TXT original. As dez FOs distintas, de 11.535
-a 12.885, decorrem de diferenças nas janelas e na sobrecarga docente.
+Em 2023/2, a reconstrução conserva todos os dias, horários e recursos recebidos. O cadastro
+identifica um único docente em 90 encontros. Nos outros quatro, o primeiro nome da instância
+atribui `INTROINFO` a Larice na quarta (5) e na sexta (4), e `PROG1SI` a Dayan na segunda
+e na quinta (ambas no horário 5). As janelas docentes somam 28 períodos vagos, com custo de 1.400.
 [Docentes da instância](../../../data/instances/ufes/ALG_20232.txt) ·
 [Diagnóstico e hashes das entradas](resultados/diagnostico_manual_alegre.json).
 
 No TXT original de 2024/1, a sala S4 recebe simultaneamente `CIRCDIG` e `ALGNUM` na quinta no horário 2,
 `LOGCOMP1` e `LINAUT` na quinta no 3, `CALCB` e `ALGNUM` na sexta no 2, e `ALGLIN` e
 `LINAUT` na sexta no 3. `EMPRENDCC` aparece na terça no horário 2 e a instância a fixa na
-quinta no 3. Essas cinco violações ocorrem em todas as atribuições de `FPW`, cujos encontros
-de segunda e quarta no horário 4 admitem Gio ou Simone.
+quinta no 3. Essas cinco violações do TXT recebido também aparecem com Gio nas duas aulas de `FPW`.
 [Instância ALG_20241](../../../data/instances/ufes/ALG_20241.txt).
 
 Para propor uma correção de 2024/1, foram comparadas as realocações que mudam o período
 de `EMPRENDCC` e de apenas uma das duas aulas que ocupavam a S4 na quinta no horário 3.
 As demais mudanças restringem-se à troca de sala nos quatro conflitos identificados.
-Entre as 42 grades factíveis nesse recorte, uma única atingiu a menor FO, **9.175**,
-nas quatro atribuições possíveis de `FPW`. Nela, `EMPRENDCC` vai para quinta no horário 3
+Entre as 42 grades factíveis desse estudo, uma única atingiu a menor FO, **9.175**.
+Nela, `EMPRENDCC` vai para quinta no horário 3
 e `LOGCOMP1` para sexta no horário 0, ambas na S4. A S9 recebe `ALGNUM` no horário 2
-e `LINAUT` no horário 3, na quinta e na sexta. O autor adotou essa grade com Gio na
-segunda e Simone na quarta, ambos no horário 4, em `FPW`. As 79 aulas ficam alocadas.
-Os dois valores da tabela descrevem as reconstruções adotadas. A confirmação de Edmar
-sobre a docência e os ajustes na oferta histórica continua em aberto.
+e `LINAUT` no horário 3, na quinta e na sexta. A grade adotada tem Gio em `FPW` na
+segunda e na quarta, ambas no horário 4. As 79 aulas ficam alocadas. Os nomes escolhidos
+pelo primeiro lugar na lista e os ajustes de 2024/1 são decisões de reconstrução.
 [Grade corrigida](conferencia/proposta_ALG_20241.txt) ·
-[Decisões por encontro](conferencia/ajustes_alegre.csv).
+[Ajustes de horário e sala](conferencia/ajustes_alegre.csv).
 
 Para gerar os dois Excel de Alegre, execute na raiz
 `.\.venv\Scripts\python.exe outputs/ufes/referencia_ufes/calcular_fo_ufes.py --atualizar-alegre --excel`.
@@ -114,9 +112,9 @@ TXT recebido. Dia e horário são os índices desse TXT. As abas de cada Excel s
 Para conferir os dois originais na raiz do repositório, execute
 `.\.venv\Scripts\python.exe scripts/analises/avaliar_manual_ufes.py`.
 A opção `--grade INSTANCIA TXT` permite avaliar um arquivo com docentes explícitos.
-`--saida ARQUIVO.json` grava as atribuições e os hashes em um novo arquivo. O comando
-retorna 0 quando determina a FO Manual de todas as grades, e 1 quando alguma depende de
-confirmação docente ou é infactível.
+`--saida ARQUIVO.json` grava as atribuições e os hashes em um novo arquivo. A conferência
+dos originais retorna 1 pelas cinco violações de 2024/1. Para conferir as referências
+adotadas, use `--grade` com cada instância e seu TXT em `solucoes/`. Ambas retornam 0.
 [Script de avaliação](../../../scripts/analises/avaliar_manual_ufes.py).
 
 ## Conteúdo

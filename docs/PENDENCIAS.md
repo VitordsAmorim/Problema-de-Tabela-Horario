@@ -171,9 +171,10 @@ recibos. Ao fechar um item, registrar aqui a decisão e a revisão, o teste ou o
   cada célula ligada a execuções ou certificados, resumo e conclusão coerentes com os
   resultados e PDFs dos dois textos conferidos. As etapas antigas D1–D5 ficam cobertas
   pelos itens 6, 8 e 9. [Entrega dos textos](campanha_iccsa/05-artigo.md).
-  O autor fechou as referências manuais reconstruídas de Alegre em 2023/2 (FO 12.685)
-  e 2024/1 (FO 9.175). Ambas são factíveis. A resposta de Edmar permitirá confrontar
-  as escolhas de docência e os ajustes de 2024/1 com a oferta histórica.
+  As referências manuais de Alegre são factíveis com um docente por disciplina, conforme
+  orientação de Edmar. Pelo primeiro nome da instância, a FO é 12.835 em 2023/2 e 9.175
+  em 2024/1. A comparação com a oferta histórica deve identificar as escolhas de docência
+  e os ajustes de horário e sala como decisões de reconstrução.
   [Fontes e avaliação dos dois semestres](../outputs/ufes/referencia_ufes/README.md#grades-recebidas-de-alegre).
 - [ ] **10. Fechar a revisão autoral e a submissão.** Conferir contribuições, fontes,
   descrição dos métodos, limitações e linguagem em português. Depois, o autor prepara o inglês.

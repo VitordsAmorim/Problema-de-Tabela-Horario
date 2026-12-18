@@ -69,10 +69,10 @@ VITORIA = ("VIX_20232", "VIX_20241", "VIX_20251", "VIX_20252", "VIX_20261", "VIX
 ALEGRE = ("ALG_20232", "ALG_20241")
 INSTANCIAS = (*VITORIA, *ALEGRE)
 NOTAS_ALEGRE = {
-    "ALG_20232": "Horários e salas do TXT de Edmar. Atribuições docentes de INTROINFO e "
-                 "PROG1SI adotadas pelo autor para a reconstrução.",
-    "ALG_20241": "Grade reconstruída com ajustes de horário em EMPRENDCC e LOGCOMP1 e de "
-                 "sala em ALGNUM e LINAUT. A docência de FPW foi atribuída pelo autor.",
+    "ALG_20232": "Horários e salas do TXT de Edmar. Um docente por disciplina. "
+                 "Com docência omitida, todos os encontros usam o primeiro nome da instância.",
+    "ALG_20241": "Grade com ajustes de horário em EMPRENDCC e LOGCOMP1 e de sala em ALGNUM e "
+                 "LINAUT. Com docência omitida, o primeiro nome vale para toda a disciplina.",
 }
 DIAS = ("Segunda", "Terça", "Quarta", "Quinta", "Sexta")
 TRACOS = str.maketrans({"\u2013": "-", "\u2014": "-", "\u2212": "-"})

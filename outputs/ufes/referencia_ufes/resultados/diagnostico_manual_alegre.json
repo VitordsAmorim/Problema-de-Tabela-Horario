@@ -1,17 +1,21 @@
 {
   "tipo": "diagnostico_grade_manual_ufes",
-  "commit_base": "44173495443c08d8fe92205fba9bfa48ce9f516e",
+  "commit_base": "aa7ecf6b7494b29bd0da3355b6a6d071919b8869",
   "python": "3.11.9",
   "maquina": "Brisingr",
   "modelo_sha256": "17aae9407d141d5b2e8ab6c34e9f4fedf2ebdbcf67da7d135fec17c5c98bde6e",
   "codigo": [
     {
       "arquivo": "scripts/analises/avaliar_manual_ufes.py",
-      "sha256": "e79be561a56f1d8d58438947aa7661384e2a9dcba7c08c83f311790477b9388d"
+      "sha256": "1e368bd410e8ab5fd0785acc23252d06af57e8f2dc3d44d515c439096a51c806"
     },
     {
       "arquivo": "timetable/experiments/referencia_ufes/manual_txt.py",
-      "sha256": "1d1173ba0146fa5d74cec003386834ac82c28c6eb744f492fcdee6ec556afc9b"
+      "sha256": "05909bd80c7690a2bf5eb440816f1718a68fb704494f6166d74a5f63aa9a9a20"
+    },
+    {
+      "arquivo": "timetable/experiments/referencia_ufes/alegre.py",
+      "sha256": "63335fd04cbd7a42756a204311a43c02a7600a3ff890b3e710cefdecfb3168a7"
     }
   ],
   "pesos": {
@@ -40,54 +44,16 @@
       "disciplinas": 50,
       "aulas_esperadas": 94,
       "aulas_no_txt": 94,
-      "docencia_a_confirmar": {
-        "INTROINFO#1": {
-          "linha": 50,
-          "dia": 2,
-          "horario": 5,
-          "professores_elegiveis": [
-            "Larice",
-            "Alex"
-          ]
-        },
-        "INTROINFO#2": {
-          "linha": 51,
-          "dia": 4,
-          "horario": 4,
-          "professores_elegiveis": [
-            "Larice",
-            "Alex"
-          ]
-        },
-        "PROG1SI#1": {
-          "linha": 56,
-          "dia": 0,
-          "horario": 5,
-          "professores_elegiveis": [
-            "Dayan",
-            "Edmar"
-          ]
-        },
-        "PROG1SI#2": {
-          "linha": 57,
-          "dia": 3,
-          "horario": 5,
-          "professores_elegiveis": [
-            "Dayan",
-            "Edmar"
-          ]
-        }
+      "docentes_por_disciplina": {
+        "INTROINFO": "Larice",
+        "PROG1SI": "Dayan"
       },
-      "atribuicoes_factiveis": 16,
-      "fo_manual": null,
+      "docencia_a_confirmar": {},
+      "atribuicoes_factiveis": 1,
+      "fo_manual": 12835.0,
       "atribuicoes": [
         {
-          "docentes": {
-            "INTROINFO#1": "Larice",
-            "INTROINFO#2": "Larice",
-            "PROG1SI#1": "Dayan",
-            "PROG1SI#2": "Dayan"
-          },
+          "docentes": {},
           "factivel": true,
           "violacoes_hard": [],
           "fo": 12835.0,
@@ -98,291 +64,6 @@
             "compactacao_curriculo": 1300.0,
             "optativas_turno": 0.0,
             "sobrecarga_professor": 10000.0
-          }
-        },
-        {
-          "docentes": {
-            "INTROINFO#1": "Larice",
-            "INTROINFO#2": "Larice",
-            "PROG1SI#1": "Dayan",
-            "PROG1SI#2": "Edmar"
-          },
-          "factivel": true,
-          "violacoes_hard": [],
-          "fo": 12735.0,
-          "custos_ponderados": {
-            "estabilidade_sala": 0.0,
-            "janelas_professor": 1300.0,
-            "estabilidade_horario": 135.0,
-            "compactacao_curriculo": 1300.0,
-            "optativas_turno": 0.0,
-            "sobrecarga_professor": 10000.0
-          }
-        },
-        {
-          "docentes": {
-            "INTROINFO#1": "Larice",
-            "INTROINFO#2": "Larice",
-            "PROG1SI#1": "Edmar",
-            "PROG1SI#2": "Dayan"
-          },
-          "factivel": true,
-          "violacoes_hard": [],
-          "fo": 12885.0,
-          "custos_ponderados": {
-            "estabilidade_sala": 0.0,
-            "janelas_professor": 1450.0,
-            "estabilidade_horario": 135.0,
-            "compactacao_curriculo": 1300.0,
-            "optativas_turno": 0.0,
-            "sobrecarga_professor": 10000.0
-          }
-        },
-        {
-          "docentes": {
-            "INTROINFO#1": "Larice",
-            "INTROINFO#2": "Larice",
-            "PROG1SI#1": "Edmar",
-            "PROG1SI#2": "Edmar"
-          },
-          "factivel": true,
-          "violacoes_hard": [],
-          "fo": 12785.0,
-          "custos_ponderados": {
-            "estabilidade_sala": 0.0,
-            "janelas_professor": 1350.0,
-            "estabilidade_horario": 135.0,
-            "compactacao_curriculo": 1300.0,
-            "optativas_turno": 0.0,
-            "sobrecarga_professor": 10000.0
-          }
-        },
-        {
-          "docentes": {
-            "INTROINFO#1": "Larice",
-            "INTROINFO#2": "Alex",
-            "PROG1SI#1": "Dayan",
-            "PROG1SI#2": "Dayan"
-          },
-          "factivel": true,
-          "violacoes_hard": [],
-          "fo": 12785.0,
-          "custos_ponderados": {
-            "estabilidade_sala": 0.0,
-            "janelas_professor": 1350.0,
-            "estabilidade_horario": 135.0,
-            "compactacao_curriculo": 1300.0,
-            "optativas_turno": 0.0,
-            "sobrecarga_professor": 10000.0
-          }
-        },
-        {
-          "docentes": {
-            "INTROINFO#1": "Larice",
-            "INTROINFO#2": "Alex",
-            "PROG1SI#1": "Dayan",
-            "PROG1SI#2": "Edmar"
-          },
-          "factivel": true,
-          "violacoes_hard": [],
-          "fo": 12685.0,
-          "custos_ponderados": {
-            "estabilidade_sala": 0.0,
-            "janelas_professor": 1250.0,
-            "estabilidade_horario": 135.0,
-            "compactacao_curriculo": 1300.0,
-            "optativas_turno": 0.0,
-            "sobrecarga_professor": 10000.0
-          }
-        },
-        {
-          "docentes": {
-            "INTROINFO#1": "Larice",
-            "INTROINFO#2": "Alex",
-            "PROG1SI#1": "Edmar",
-            "PROG1SI#2": "Dayan"
-          },
-          "factivel": true,
-          "violacoes_hard": [],
-          "fo": 12835.0,
-          "custos_ponderados": {
-            "estabilidade_sala": 0.0,
-            "janelas_professor": 1400.0,
-            "estabilidade_horario": 135.0,
-            "compactacao_curriculo": 1300.0,
-            "optativas_turno": 0.0,
-            "sobrecarga_professor": 10000.0
-          }
-        },
-        {
-          "docentes": {
-            "INTROINFO#1": "Larice",
-            "INTROINFO#2": "Alex",
-            "PROG1SI#1": "Edmar",
-            "PROG1SI#2": "Edmar"
-          },
-          "factivel": true,
-          "violacoes_hard": [],
-          "fo": 12735.0,
-          "custos_ponderados": {
-            "estabilidade_sala": 0.0,
-            "janelas_professor": 1300.0,
-            "estabilidade_horario": 135.0,
-            "compactacao_curriculo": 1300.0,
-            "optativas_turno": 0.0,
-            "sobrecarga_professor": 10000.0
-          }
-        },
-        {
-          "docentes": {
-            "INTROINFO#1": "Alex",
-            "INTROINFO#2": "Larice",
-            "PROG1SI#1": "Dayan",
-            "PROG1SI#2": "Dayan"
-          },
-          "factivel": true,
-          "violacoes_hard": [],
-          "fo": 11685.0,
-          "custos_ponderados": {
-            "estabilidade_sala": 0.0,
-            "janelas_professor": 1250.0,
-            "estabilidade_horario": 135.0,
-            "compactacao_curriculo": 1300.0,
-            "optativas_turno": 0.0,
-            "sobrecarga_professor": 9000.0
-          }
-        },
-        {
-          "docentes": {
-            "INTROINFO#1": "Alex",
-            "INTROINFO#2": "Larice",
-            "PROG1SI#1": "Dayan",
-            "PROG1SI#2": "Edmar"
-          },
-          "factivel": true,
-          "violacoes_hard": [],
-          "fo": 11585.0,
-          "custos_ponderados": {
-            "estabilidade_sala": 0.0,
-            "janelas_professor": 1150.0,
-            "estabilidade_horario": 135.0,
-            "compactacao_curriculo": 1300.0,
-            "optativas_turno": 0.0,
-            "sobrecarga_professor": 9000.0
-          }
-        },
-        {
-          "docentes": {
-            "INTROINFO#1": "Alex",
-            "INTROINFO#2": "Larice",
-            "PROG1SI#1": "Edmar",
-            "PROG1SI#2": "Dayan"
-          },
-          "factivel": true,
-          "violacoes_hard": [],
-          "fo": 11735.0,
-          "custos_ponderados": {
-            "estabilidade_sala": 0.0,
-            "janelas_professor": 1300.0,
-            "estabilidade_horario": 135.0,
-            "compactacao_curriculo": 1300.0,
-            "optativas_turno": 0.0,
-            "sobrecarga_professor": 9000.0
-          }
-        },
-        {
-          "docentes": {
-            "INTROINFO#1": "Alex",
-            "INTROINFO#2": "Larice",
-            "PROG1SI#1": "Edmar",
-            "PROG1SI#2": "Edmar"
-          },
-          "factivel": true,
-          "violacoes_hard": [],
-          "fo": 11635.0,
-          "custos_ponderados": {
-            "estabilidade_sala": 0.0,
-            "janelas_professor": 1200.0,
-            "estabilidade_horario": 135.0,
-            "compactacao_curriculo": 1300.0,
-            "optativas_turno": 0.0,
-            "sobrecarga_professor": 9000.0
-          }
-        },
-        {
-          "docentes": {
-            "INTROINFO#1": "Alex",
-            "INTROINFO#2": "Alex",
-            "PROG1SI#1": "Dayan",
-            "PROG1SI#2": "Dayan"
-          },
-          "factivel": true,
-          "violacoes_hard": [],
-          "fo": 11635.0,
-          "custos_ponderados": {
-            "estabilidade_sala": 0.0,
-            "janelas_professor": 1200.0,
-            "estabilidade_horario": 135.0,
-            "compactacao_curriculo": 1300.0,
-            "optativas_turno": 0.0,
-            "sobrecarga_professor": 9000.0
-          }
-        },
-        {
-          "docentes": {
-            "INTROINFO#1": "Alex",
-            "INTROINFO#2": "Alex",
-            "PROG1SI#1": "Dayan",
-            "PROG1SI#2": "Edmar"
-          },
-          "factivel": true,
-          "violacoes_hard": [],
-          "fo": 11535.0,
-          "custos_ponderados": {
-            "estabilidade_sala": 0.0,
-            "janelas_professor": 1100.0,
-            "estabilidade_horario": 135.0,
-            "compactacao_curriculo": 1300.0,
-            "optativas_turno": 0.0,
-            "sobrecarga_professor": 9000.0
-          }
-        },
-        {
-          "docentes": {
-            "INTROINFO#1": "Alex",
-            "INTROINFO#2": "Alex",
-            "PROG1SI#1": "Edmar",
-            "PROG1SI#2": "Dayan"
-          },
-          "factivel": true,
-          "violacoes_hard": [],
-          "fo": 11685.0,
-          "custos_ponderados": {
-            "estabilidade_sala": 0.0,
-            "janelas_professor": 1250.0,
-            "estabilidade_horario": 135.0,
-            "compactacao_curriculo": 1300.0,
-            "optativas_turno": 0.0,
-            "sobrecarga_professor": 9000.0
-          }
-        },
-        {
-          "docentes": {
-            "INTROINFO#1": "Alex",
-            "INTROINFO#2": "Alex",
-            "PROG1SI#1": "Edmar",
-            "PROG1SI#2": "Edmar"
-          },
-          "factivel": true,
-          "violacoes_hard": [],
-          "fo": 11585.0,
-          "custos_ponderados": {
-            "estabilidade_sala": 0.0,
-            "janelas_professor": 1150.0,
-            "estabilidade_horario": 135.0,
-            "compactacao_curriculo": 1300.0,
-            "optativas_turno": 0.0,
-            "sobrecarga_professor": 9000.0
           }
         }
       ]
@@ -400,82 +81,15 @@
       "disciplinas": 43,
       "aulas_esperadas": 79,
       "aulas_no_txt": 79,
-      "docencia_a_confirmar": {
-        "FPW#1": {
-          "linha": 49,
-          "dia": 0,
-          "horario": 4,
-          "professores_elegiveis": [
-            "Gio",
-            "Simone"
-          ]
-        },
-        "FPW#2": {
-          "linha": 50,
-          "dia": 2,
-          "horario": 4,
-          "professores_elegiveis": [
-            "Gio",
-            "Simone"
-          ]
-        }
+      "docentes_por_disciplina": {
+        "FPW": "Gio"
       },
+      "docencia_a_confirmar": {},
       "atribuicoes_factiveis": 0,
       "fo_manual": null,
       "atribuicoes": [
         {
-          "docentes": {
-            "FPW#1": "Gio",
-            "FPW#2": "Gio"
-          },
-          "factivel": false,
-          "violacoes_hard": [
-            "RFt3: Recurso duplo | S4 em (3,2)",
-            "RFt3: Recurso duplo | S4 em (4,2)",
-            "RFt3: Recurso duplo | S4 em (3,3)",
-            "RFt3: Recurso duplo | S4 em (4,3)",
-            "RFt5: Fixa | EMPRENDCC#1 deveria Periodo(dia=3, horario=3)"
-          ],
-          "fo": null,
-          "custos_ponderados": null
-        },
-        {
-          "docentes": {
-            "FPW#1": "Gio",
-            "FPW#2": "Simone"
-          },
-          "factivel": false,
-          "violacoes_hard": [
-            "RFt3: Recurso duplo | S4 em (3,2)",
-            "RFt3: Recurso duplo | S4 em (4,2)",
-            "RFt3: Recurso duplo | S4 em (3,3)",
-            "RFt3: Recurso duplo | S4 em (4,3)",
-            "RFt5: Fixa | EMPRENDCC#1 deveria Periodo(dia=3, horario=3)"
-          ],
-          "fo": null,
-          "custos_ponderados": null
-        },
-        {
-          "docentes": {
-            "FPW#1": "Simone",
-            "FPW#2": "Gio"
-          },
-          "factivel": false,
-          "violacoes_hard": [
-            "RFt3: Recurso duplo | S4 em (3,2)",
-            "RFt3: Recurso duplo | S4 em (4,2)",
-            "RFt3: Recurso duplo | S4 em (3,3)",
-            "RFt3: Recurso duplo | S4 em (4,3)",
-            "RFt5: Fixa | EMPRENDCC#1 deveria Periodo(dia=3, horario=3)"
-          ],
-          "fo": null,
-          "custos_ponderados": null
-        },
-        {
-          "docentes": {
-            "FPW#1": "Simone",
-            "FPW#2": "Simone"
-          },
+          "docentes": {},
           "factivel": false,
           "violacoes_hard": [
             "RFt3: Recurso duplo | S4 em (3,2)",

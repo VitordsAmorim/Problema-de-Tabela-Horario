@@ -1,7 +1,7 @@
 # Referência Manual reconstruída de Alegre, 2024/1
-# Grade reconstruída com ajustes de horário em EMPRENDCC e LOGCOMP1 e de sala em ALGNUM e LINAUT. A docência de FPW foi atribuída pelo autor.
+# Grade com ajustes de horário em EMPRENDCC e LOGCOMP1 e de sala em ALGNUM e LINAUT. Com docência omitida, o primeiro nome vale para toda a disciplina.
 # Fonte: data/pacotes_instancias/ufes/ALG_20241/fontes_originais/ALG_20241_SolManual.txt (sha256 a236e135a7c8d0d43e1fd75275ae679ec13d925493f70caedb4c7252e997b3ea)
-# Ajustes: outputs/ufes/referencia_ufes/conferencia/ajustes_alegre.csv (sha256 47f22dc0d0d2657058de12bf721b378d557db84d7f71a0f529ffaa9f2ec53daa)
+# Ajustes: outputs/ufes/referencia_ufes/conferencia/ajustes_alegre.csv (sha256 28ed96acf1ca498e2f499ec31a4793742cb681000adf481f6e4b7605af1178a5)
 # Formato: curso recurso dia horario professor. Dia e horário começam em zero.
 ALGLIN S4 2 3 Thiago
 ALGLIN S4 4 3 Thiago
@@ -39,7 +39,7 @@ ENGSOFT lab2 2 2 Bruno
 ESTBAS S9 1 4 Gisele
 ESTBAS S9 4 4 Gisele
 FPW lab1 0 4 Gio
-FPW lab1 2 4 Simone
+FPW lab1 2 4 Gio
 GERADMRED lab6 0 4 Helder
 GERADMRED lab6 2 5 Helder
 GERBD lab1 0 5 Antonio
