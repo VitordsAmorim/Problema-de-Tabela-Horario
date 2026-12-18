@@ -1,86 +1,20 @@
-\chapter[Metodologia experimental e seleção de parâmetros]
-{Metodologia experimental\\e seleção de parâmetros}
-\label{sec-avaliacao}
+\chapter{Resultados e discussão}
+\label{cap:resultados}
 
-As campanhas identificam por hash as entradas, os pesos, as iniciais e a revisão
-do código. O capítulo apresenta as configurações da última sintonia temporal
-de cada método e sua aplicação às doze instâncias UFES. A
-avaliação do ALNS compreende 240 execuções na Brisingr e a do BRKGA com
-uma chave por aula, 60 execuções na VIXNBK235659. Cada execução dispõe de
-180~s. As máquinas, as sementes e o tempo de sintonia diferem entre os métodos.
-No ITC, os dois métodos foram executados na Brisingr com o mesmo orçamento
-e uma semente de busca, produzindo 42 grades para comparação com as referências UD2.
+Os resultados respondem a três perguntas. A primeira é se as buscas entregam
+uma grade completa dentro do prazo. A segunda é o que o custo dessa grade
+representa diante de uma solução conhecida ou da grade institucional.
+A terceira é quanto a espera acrescenta depois da primeira entrega. Começamos
+pelo ITC, em que a validação externa e as referências publicadas permitem
+examinar o custo. Em seguida, estudamos o que explica as diferenças entre
+semestres na UFES e como o piloto orienta a escolha do tempo de busca.
 
-\section{Partições, orçamento e unidade experimental}
-O treino UFES contém ALG\_20232, ALG\_20241, ALG\_20251, VIX\_20232,
-VIX\_20241 e VIX\_20251. A caracterização das doze instâncias reais atuais
-está na Tabela~\ref{tab:instancias-ufes}. As duas instâncias de Alegre de 2025 têm testemunhas
-completas e factíveis, com 91 e 99 aulas, respectivamente, revalidadas pelo
-avaliador canônico após reconstruir os índices. Essa verificação não é
-campanha comparativa nem seleção de parâmetros. A entrada de 2025/1 usa
-\texttt{lab2} com 35 lugares; em 2025/2, foi removido o vínculo com a disciplina
-inexistente \texttt{TOPOC2}, por decisão do autor.
-\input{../tabelas/instancias_ufes.tex}
-
-A sintonia do BRKGA empregou as seis instâncias do treino corrente. Na
-sintonia do ALNS, ALG\_20252 ocupou o lugar de VIX\_20251. Por isso,
-ALG\_20252 deve ser identificada como exposta na leitura dos resultados de teste.
-
-O conjunto de teste abrange os semestres 2025/2, 2026/1 e 2026/2 de cada campus. A Toy é controle funcional e exemplo didático.
-Em 11/11/2026, as quatro instâncias de Vitória de 2025 e 2026
-passaram a representar só a turma regular do semestre
-(períodos da paridade do semestre, primeira turma de cada curso, sem optativas)
-e foram reaprovadas por hash. O cadastro vigente de Vitória considera LabGrad1
-com 44 lugares, LabGrad2 com 30 e LabGrad3 com 45, além de LabGrad4 com 45 lugares
-a partir de 2024/1. Cada campanha identifica por hash as entradas utilizadas.
-
-No ITC, comp01--comp07 compõem o treino, comp08--comp14 a validação e
-comp15--comp21 o conjunto final. A validação participa da escolha de
-configuração; sua qualidade não é uma estimativa independente após essa escolha.
-Testar a correção dos avaliadores nas 21 instâncias não autoriza utilizá-las
-para selecionar parâmetros ou orçamento.
-
-Uma repetição é identificada pelo problema, instância, método, configuração,
-inicial e semente de busca. Comparações de variantes ALNS preservam a mesma
-inicial; o BRKGA gera sua própria população e recebe apenas a referência das
-fixações quando necessária. O protocolo pareado usa o mesmo conjunto de
-sementes por instância, sem presumir trajetórias correlacionadas entre métodos.
-Resultados registram média, desvio
-amostral, mediana, melhor e pior FO, factibilidade e orçamento executado.
-O menor valor entre sementes mede a melhor execução observada, sem representar
-o comportamento típico do algoritmo.
-
-Cada execução temporal na UFES dispõe de 180~s. O ALNS contabiliza a preparação
-e o custo de construção da inicial medido na máquina da coleta. O BRKGA gera
-a população inicial dentro do prazo. As coletas anteriores usaram 20 sementes
-por instância para o ALNS na Brisingr e cinco para o BRKGA na VIXNBK235659.
-Na campanha de 24~h, ambos rodaram sequencialmente na VIXNBK235659 com as
-mesmas 20 sementes de busca (314027001 a 314027020). Em cada instância,
-cada método iniciou dez dos vinte pares.
-
-O antecedente ERI-ES 2024, de \citeonline{lima:24}, relata na página 8, seções 3.3 e 4,
-180 segundos de execução do ALNS e cinco execuções em cada uma das cinco
-instâncias, incluindo a Toy. Declara parada por tempo, sem relatar limite de
-iterações ou estagnação. As 20 sementes do lote UFES são uma decisão deste
-projeto. A referência não esclarece a inclusão da construção naquele tempo,
-e a coincidência do limite nominal não demonstra equivalência de esforço
-entre implementações e máquinas.
-
-\subsection{Da verificação no ITC à avaliação na UFES}
+\section{Do diagnóstico à escolha no treino do ITC-2007}
 \label{sec:evidencia-itc-ufes}
 
-\textbf{1. Correção no ITC.} Para cada uma das 21 instâncias,
-o teste do ALNS parte de uma grade construída, simula um segundo por iteração
-sob um limite de 12 segundos e exige
-uma solução final factível com custo igual ou inferior ao da inicial.
-O teste do BRKGA decodifica um cromossomo por instância. Nos dois casos, a
-grade é exportada e o validador oficial recalcula as quatro contagens de
-violações duras e as quatro parcelas de custo~\cite{itc:avaliacao}.
-A concordância das oito parcelas verifica a avaliação da grade. A factibilidade
-exige zero violações duras e uma saída aceita sem avisos. No BRKGA, o teste
-abrange a decodificação do cromossomo antes da evolução populacional.
+\subsection{Um ponto de comparação com as referências publicadas}
 
-\textbf{2. Qualidade no ITC.} A Tabela~\ref{tab:itc-diagnostico-180s} compara
+A Tabela~\ref{tab:itc-diagnostico-180s} compara
 as configurações de base nas 21 instâncias, com uma execução por método e instância
 na Brisingr, semente de busca 7 e orçamento total de 180~s. No ALNS, o relógio
 inclui a preparação e o tempo da construção local da inicial com a semente 42.
@@ -111,7 +45,9 @@ representam o mesmo problema após renomeação das salas. Para \texttt{comp05} 
 \end{minipage}
 \end{table}
 
-Para a semente 7, o ALNS obteve FO menor nos 21 pares. Em \texttt{comp01},
+Para a semente 7, o ALNS teve FO menor nos 21 pares. A redução mediana
+em relação ao BRKGA foi de 245 pontos. Nos 17 casos com ótimo comprovado,
+o excesso mediano foi de 45 pontos no ALNS e 295 no BRKGA. Em \texttt{comp01},
 atingiu o limite inferior de 5 aos 71,02~s. Em \texttt{comp11}, atingiu FO
 zero aos 7,65~s. O BRKGA terminou essas instâncias com FO 300 e 98,
 respectivamente. A mediana do tempo até a melhor FO, entre as 21 instâncias,
@@ -119,7 +55,10 @@ foi 152,40~s no ALNS e 162,33~s no BRKGA. Essa comparação entre os métodos
 abrange uma única semente por instância. A avaliação final dos dois métodos
 nas instâncias reservadas permanece em aberto.
 
-Em 3 de dezembro de 2026, executamos o BRKGA com uma e com duas chaves por aula
+\subsection{Uma ou duas chaves sob parâmetros comuns}
+
+Para avaliar a representação, fixamos em 30 a população e em três o tamanho
+da lista de inserções. Apenas o número de chaves por aula mudou. Executamos o BRKGA com uma e com duas chaves por aula
 nas 21 instâncias. As duas representações usaram as mesmas seis sementes
 (1001 a 1006), com 180~s por execução e alternância da ordem das buscas.
 O validador oficial certificou as 252 grades. Dos 126 pares de instância e
@@ -151,40 +90,78 @@ em \texttt{comp01} e zero em \texttt{comp11}. O piloto histórico da
 Seção~\ref{sec:irace-itc} empregou 84 avaliações de sintonia e comparou a
 configuração escolhida à de base em 28 execuções de validação.
 
-\textbf{3. Validade na UFES.} Na UFES, cada método precisa respeitar a escolha de professor elegível,
-a capacidade obrigatória das salas e as fixações. O avaliador UFES confere
-essas regras e calcula as seis parcelas da FO. Na campanha pareada de 24~h,
-o ALNS entregou grades factíveis nas 240 execuções e o BRKGA em 220 das 240.
-Nos seis semestres de Vitória, a melhor FO de cada método ficou abaixo do custo
-da grade Manual reconstruída, tanto nas coletas anteriores quanto na pareada
-(Seção~\ref{sec:resultados-temporais-ufes}).
 
-\input{capitulos/protocolo_temporal}
+O custo menor pode combinar avanços e perdas em parcelas diferentes da FO.
+Em \texttt{comp05}, 21 das 152 aulas têm mais de 200 estudantes e apenas uma
+das nove salas comporta turmas desse porte. No diagnóstico de uma semente
+(180~s), o BRKGA de uma chave economizou 45 pontos em dias mínimos em relação
+ao ALNS, mas acrescentou 610 por lugares em falta, 426 por aulas isoladas e
+37 por estabilidade de sala. O saldo foi de 1.028 pontos a mais. Já na
+comparação de seis sementes com $L=3$, a redução do custo ao passar de uma
+para duas chaves teve mediana de 38,02\% nos seis pares dessa instância.
+Dos 509 pontos de redução média, 402,5
+vieram da capacidade. Nos seis pares de \texttt{comp08}, a mediana relativa
+indicou aumento de 5,77\% com duas chaves. Assim, a mesma representação
+altera a distribuição de custos de maneiras diferentes conforme a instância.
 
-\input{capitulos/protocolo_sintonia}
+\subsection{Qualidade e cobertura na seleção de 78 segundos}
+\label{sec:resultados-selecao-itc}
 
-\section{Resultados e registros}
+A seleção descrita na Seção~\ref{sec:sintonia-iccsa-itc} permite verificar
+se uma configuração bem colocada também produz uma grade em cada bloco de
+treino. Em 14 instâncias e cinco sementes,
+todas as nove candidatas do ALNS apresentaram grades factíveis. A vencedora
+\texttt{r01\_elite004} alcançou posto médio 3,93. Frente à referência, aos
+78~s teve custo menor em 34 dos 70 pares, igual em 13 e maior em 23. Nos
+últimos 19,5~s, 56 das suas 70 buscas ainda melhoraram. Considerando todas
+as 70, a redução mediana nesse intervalo foi de cinco pontos. O primeiro
+lugar no conjunto das nove candidatas convive, portanto, com sementes em
+que a referência foi melhor.
 
-Tabelas e curvas devem ser geradas das repetições canônicas: FO por componente,
-factibilidade, faltantes, orçamento, tempos e eventos da melhor factível.
-Guardar todas as sementes e a grade final mínima permite revalidar e refazer
-as análises. Iniciais são compartilhadas por hash; código é recuperado do Git.
-Trajetória integral, planilhas e figuras são derivados sob demanda.
+No BRKGA de uma chave, as nove candidatas alcançaram 590 grades nas 630
+tentativas da seleção original. As 40 buscas restantes chegaram ao prazo
+sem uma única grade factível. Todas ocorreram em \texttt{comp05}, sem
+falhas técnicas. A líder em postos, \texttt{r02\_elite003}, entregou
+65/70 grades. A referência entregou 70/70 e ficou em nono. Restringindo o
+cálculo aos 65 pares comparáveis, a líder teve menor custo em 57, igual em
+um e maior em sete. A redução mediana foi de 26 pontos, ou 7,08\% quando
+calculada por par sobre a FO da referência. A regra exigia simultaneamente
+liderança isolada e 70 entregas. A seleção encerrou sem vencedora. A
+Figura~\ref{fig:selecao-pareada-itc} mostra as diferenças em cada instância.
 
-O tempo ALNS de busca exclui construção. Comparações temporais contabilizam
-preparação, construção creditada e busca; BRKGA inclui a população inicial
-(Figura~\ref{fig:orcamento-temporal}).
-A Seção~\ref{sec:iniciais-cem-sementes} descreve como se escolheu e se
-creditou cada inicial. A trajetória usa os eventos registrados dentro do
-limite nominal de cada execução.
+\input{figuras/selecao_pareada_itc}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.90\linewidth]{../diagramas/orcamento_temporal.pdf}
-\caption{Etapas contabilizadas no orçamento temporal das meta-heurísticas UFES.}
-\label{fig:orcamento-temporal}
-\fonte{Elaboração própria. As larguras são esquemáticas.}
-\end{figure}
+Por que todas as oito elites deixaram de entregar justamente em
+\texttt{comp05}? Seis disciplinas em conflito duas a duas precisam distribuir
+16 aulas em 16 períodos distintos. Somente \texttt{Bibgra} pode ocupar o
+quinto e o sexto períodos do terceiro dia. Deixar qualquer um deles vazio
+obriga a colocar ao menos duas das 16 aulas no mesmo período. O decodificador
+mantém as inserções anteriores. Com uma chave compartilhada e lista de
+tamanho dois, a ordem crescente das chaves admite apenas quatro sequências
+de posições para as três aulas de cada disciplina que abre a construção
+(111, 112, 122 ou 222). Consideradas as duas ordens de abertura e os
+desempates, restam 26 prefixos possíveis. A enumeração local mostrou que
+\texttt{Bibgra} perde os dois períodos em 25 prefixos e um deles no restante.
+O bloqueio decorre desse decodificador e dessa lista. O orçamento maior pode
+examinar mais cromossomos, mas todos começam por um dos mesmos prefixos.
+
+Em uma reconstrução local com a mesma semente e o mesmo quarto cromossomo,
+o tamanho três permitiu alocar as 152 aulas, contra 150 com a lista de
+tamanho dois. Também houve uma testemunha factível com duas chaves e lista
+de tamanho dois. Os exemplos mostram que uma grade se tornou alcançável.
+A frequência de entrega dentro de 78~s depende das buscas. Por isso, o novo
+treino de uma chave restringe a lista a 3--8, ao passo que o de duas chaves
+mantém 2--8. A segunda sintonia de uma chave aproveita o diagnóstico e
+acrescenta esforço à comparação. As estatísticas da primeira seleção
+continuam vinculadas ao domínio original.
+
+\section{Referências para interpretar os custos na UFES}
+
+O ITC permite confrontar a FO com ótimos e melhores valores publicados. Na
+UFES dispomos de dois pontos de comparação que respondem a perguntas distintas.
+O ótimo certificado mede a margem de melhoria sob as regras do modelo.
+A grade institucional reconstruída permite identificar as preferências que
+mudariam em uma alternativa oferecida à coordenação.
 
 \subsection{Referências exatas para as instâncias UFES}
 \label{sec:referencias-exatas-ufes}
@@ -242,15 +219,15 @@ entre 0,02~s e 0,13~s antes do corte.
 
 A comparação de uma grade heurística com as referências exatas
 exige verificar a compatibilidade das fixações e reavaliar a grade com os
-mesmos dados e pesos. As meta-heurísticas dispõem de 180~s totais no protocolo
-temporal, enquanto o MILP fornece uma referência de qualidade por instância.
+mesmos dados e pesos. Nas comparações históricas, as meta-heurísticas dispuseram de 180~s
+por busca, enquanto o MILP fornece uma referência de qualidade por instância.
 
-\subsection{Referência Manual das grades de Vitória}
+\subsection{Reconstrução das grades institucionais em Alegre e Vitória}
 \label{sec:manual-ufes}
 
 A referência Manual, denotada por $f_M$, é a FO da grade institucional
 reconstruída no modelo UFES. O cálculo usa os mesmos seis componentes, pesos
-e avaliador canônico dos algoritmos. A reconstrução de salas preserva curso,
+e avaliador canônico dos algoritmos. Em Vitória, a reconstrução de salas preserva curso,
 dia, horário e professor de cada encontro da referência compatibilizada com
 a instância. Os blocos de duas horas, as turmas agregadas, os tipos de recurso
 por oferta e os identificadores de docentes seguem as premissas das entradas.
@@ -275,54 +252,78 @@ das quatro instâncias de Vitória de 2025 e 2026, 210 usam um local publicado, 
 lado escolhido de uma célula com alternativas; 69 são reatribuídos e 33
 recebem recurso do cadastro por ausência de local publicado nele.
 
-Todas as aulas são alocadas exatamente uma vez e passam pela validação
-completa das restrições duras. As escolhas automáticas não comprovam a
-ocupação histórica: $f_M$ mede a reconstrução sob as simplificações declaradas.
-A Tabela~\ref{tab:manual-ufes} apresenta os custos ponderados. As parcelas
-de optativas no turno e sobrecarga do professor são nulas nas seis grades.
+Em Alegre, os arquivos recebidos identificam disciplina, dia, horário e sala.
+A reconstrução admite um professor por disciplina. Quando o nome está ausente,
+usamos o primeiro habilitado na lista da instância. Em 2023/2 foram preservados
+todos os horários e recursos e essa regra resolveu a docência em quatro
+encontros com mais de uma possibilidade. Em 2024/1, o arquivo recebido tinha
+quatro conflitos na sala S4 e uma aula fora do horário fixado. Para produzir
+uma referência factível, alteramos dois horários e quatro alocações de sala.
+A grade escolhida obteve a menor FO entre 42 alternativas factíveis estudadas
+sob essas condições. Os ajustes fazem parte da definição da referência.
+
+Nas oito reconstruções, todas as aulas foram alocadas exatamente uma vez
+e passaram pela validação completa das restrições duras. A FO $f_M$ mede
+o custo da grade compatibilizada com a instância. Confirmar a ocupação
+histórica de cada sala exigiria registros das atribuições efetivas. Na
+Tabela~\ref{tab:manual-ufes}, a penalidade por optativas fora do turno é nula nas
+oito grades. O contraste entre os campi é mais nítido na sobrecarga docente.
 
 \begin{table}[htbp]
 \centering\small
 \setlength{\tabcolsep}{4pt}
-\caption{FO Manual das grades de Vitória reconstruídas no modelo vigente.}
+\caption{Custos ponderados das grades institucionais reconstruídas. A identificação combina campus, ano e semestre.}
 \label{tab:manual-ufes}
-\begin{tabular}{lrrrrrrl}
+\begin{tabular}{lrrrrrrr}
 \hline
-Semestre & Aulas & Janelas & \shortstack{Estab.\\horário} &
-\shortstack{Compact.\\currículo} & \shortstack{Estab.\\sala} & Manual & Factível \\
+Instância & Aulas & Janelas & \shortstack{Estab.\\horário} &
+\shortstack{Compact.\\currículo} & \shortstack{Estab.\\sala} & \shortstack{Sobre-\\carga} & FO \\
 \hline
-2023/2 & \ManualAulas{VIX_20232} & \ManualJanelas{VIX_20232} & \ManualHorario{VIX_20232} & \ManualCompactacao{VIX_20232} & \ManualSala{VIX_20232} & \ManualFO{VIX_20232} & Sim \\
-2024/1 & \ManualAulas{VIX_20241} & \ManualJanelas{VIX_20241} & \ManualHorario{VIX_20241} & \ManualCompactacao{VIX_20241} & \ManualSala{VIX_20241} & \ManualFO{VIX_20241} & Sim \\
-2025/1 & \ManualAulas{VIX_20251} & \ManualJanelas{VIX_20251} & \ManualHorario{VIX_20251} & \ManualCompactacao{VIX_20251} & \ManualSala{VIX_20251} & \ManualFO{VIX_20251} & Sim \\
-2025/2 & \ManualAulas{VIX_20252} & \ManualJanelas{VIX_20252} & \ManualHorario{VIX_20252} & \ManualCompactacao{VIX_20252} & \ManualSala{VIX_20252} & \ManualFO{VIX_20252} & Sim \\
-2026/1 & \ManualAulas{VIX_20261} & \ManualJanelas{VIX_20261} & \ManualHorario{VIX_20261} & \ManualCompactacao{VIX_20261} & \ManualSala{VIX_20261} & \ManualFO{VIX_20261} & Sim \\
-2026/2 & \ManualAulas{VIX_20262} & \ManualJanelas{VIX_20262} & \ManualHorario{VIX_20262} & \ManualCompactacao{VIX_20262} & \ManualSala{VIX_20262} & \ManualFO{VIX_20262} & Sim \\
+ALG\_20232 & \ManualAulas{ALG_20232} & \ManualJanelas{ALG_20232} & \ManualHorario{ALG_20232} & \ManualCompactacao{ALG_20232} & \ManualSala{ALG_20232} & \ManualSobrecarga{ALG_20232} & \ManualFO{ALG_20232} \\
+ALG\_20241 & \ManualAulas{ALG_20241} & \ManualJanelas{ALG_20241} & \ManualHorario{ALG_20241} & \ManualCompactacao{ALG_20241} & \ManualSala{ALG_20241} & \ManualSobrecarga{ALG_20241} & \ManualFO{ALG_20241} \\
+\midrule
+VIX\_20232 & \ManualAulas{VIX_20232} & \ManualJanelas{VIX_20232} & \ManualHorario{VIX_20232} & \ManualCompactacao{VIX_20232} & \ManualSala{VIX_20232} & \ManualSobrecarga{VIX_20232} & \ManualFO{VIX_20232} \\
+VIX\_20241 & \ManualAulas{VIX_20241} & \ManualJanelas{VIX_20241} & \ManualHorario{VIX_20241} & \ManualCompactacao{VIX_20241} & \ManualSala{VIX_20241} & \ManualSobrecarga{VIX_20241} & \ManualFO{VIX_20241} \\
+VIX\_20251 & \ManualAulas{VIX_20251} & \ManualJanelas{VIX_20251} & \ManualHorario{VIX_20251} & \ManualCompactacao{VIX_20251} & \ManualSala{VIX_20251} & \ManualSobrecarga{VIX_20251} & \ManualFO{VIX_20251} \\
+VIX\_20252 & \ManualAulas{VIX_20252} & \ManualJanelas{VIX_20252} & \ManualHorario{VIX_20252} & \ManualCompactacao{VIX_20252} & \ManualSala{VIX_20252} & \ManualSobrecarga{VIX_20252} & \ManualFO{VIX_20252} \\
+VIX\_20261 & \ManualAulas{VIX_20261} & \ManualJanelas{VIX_20261} & \ManualHorario{VIX_20261} & \ManualCompactacao{VIX_20261} & \ManualSala{VIX_20261} & \ManualSobrecarga{VIX_20261} & \ManualFO{VIX_20261} \\
+VIX\_20262 & \ManualAulas{VIX_20262} & \ManualJanelas{VIX_20262} & \ManualHorario{VIX_20262} & \ManualCompactacao{VIX_20262} & \ManualSala{VIX_20262} & \ManualSobrecarga{VIX_20262} & \ManualFO{VIX_20262} \\
 \hline
 \end{tabular}
 \fonte{Elaboração própria com o avaliador UFES e as matrizes institucionais.
 Valores gerados em \path{outputs/ufes/referencia_ufes/resultados/fo_ufes.csv}.}
 \end{table}
 
-O cálculo e suas evidências ficam isolados em
-\path{outputs/ufes/referencia_ufes/}. Artigo e dissertação leem os valores
-do mesmo arquivo LaTeX gerado após a validação. O manifesto identifica
-fontes, instâncias, pesos, código e saídas por hash. Essa reconstrução não
-executa ALNS nem altera seus parâmetros ou iniciais. Comparações com os
-algoritmos exigem a mesma versão de instância, pesos e avaliador. Os valores
-de 2023/2, 2024/1 e 2025/1 são descritivos, pois essas instâncias pertencem ao treino;
-resultados de campanhas anteriores não são comparados diretamente a $f_M$.
+
+Em Vitória, as seis reconstruções da Tabela~\ref{tab:manual-ufes} somam
+456 aulas. Em 2024/1, por exemplo, sete isolamentos no currículo respondem
+por 700 dos 945 pontos, quatro janelas docentes por 200 e a variação de
+horário pelos 45 restantes. Em Alegre, dez eventos de sobrecarga em 2023/2
+e oito em 2024/1 representam, respectivamente, 10.000 e 8.000 pontos. Essa
+diferença muda a leitura do mesmo indicador agregado. A redução da FO em
+Alegre pode decorrer principalmente de retirar combinações de manhã e noite
+para um professor, enquanto em Vitória pode refletir uma melhor distribuição
+das aulas dos estudantes. A identificação dos docentes interfere diretamente
+na primeira interpretação.
 
 \section{Resultados temporais nas doze instâncias UFES}
 \label{sec:resultados-temporais-ufes}
+
+As primeiras coletas retratam cada método em condições próprias. A coleta de
+24~h, por sua vez, pôs os dois métodos na VIXNBK235659 com 20 sementes por
+instância (314027001 a 314027020), alternando quem iniciava cada par. Em
+180~s por busca, o ALNS entregou 240/240 grades e o BRKGA, 220/240. A
+seguir, mantemos os denominadores de cada coleta para explicitar como a
+comparação mudou com o pareamento.
 
 Cada linha das Tabelas~\ref{tab:ufes-r02-20} e~\ref{tab:brkga-r02-5} resume a
 melhor FO factível encontrada até 180~s em cada repetição. A coluna Melhor
 apresenta o menor desses custos. Para a referência institucional $f_M$, o
 desvio percentual é $100(f_{best}-f_M)/f_M$. Como o problema é de minimização,
 um valor negativo indica melhora. O cálculo exige referência Manual positiva,
-disponível apenas nos seis semestres de Vitória.
+disponível, na época dessas tabelas, para os seis semestres de Vitória. As duas referências de Alegre passaram a integrar a análise posterior da coleta de 48~h.
 
-\subsection{ALNS reativo}
+\subsection{Lote inicial do ALNS e comparação de 24 horas}
 Na Brisingr, cada instância recebeu 20 execuções de \texttt{r02\_elite004},
 com as sementes 184613001 a 184613020. Todas produziram grade factível no
 prazo. A redução da FO média em relação à inicial variou de 11,96\% a 92,47\%.
@@ -341,7 +342,7 @@ igual nas outras cinco em relação à coleta da Brisingr
 A exceção foi VIX\_20251, com média de 529,00 na Brisingr e 529,50 na VIX,
 embora a melhor FO tenha sido 525 nas duas coletas.
 
-\subsection{BRKGA com uma chave por aula}
+\subsection{Lote inicial do BRKGA e comparação de 24 horas}
 Na VIXNBK235659, as cinco sementes 2026120101 a 2026120105 foram aplicadas
 a cada instância com \texttt{r02\_elite002}. O avaliador UFES confirmou as
 55 grades factíveis. Em ALG\_20262 as cinco tentativas esgotaram o orçamento
@@ -355,8 +356,8 @@ coletas, a melhor FO diminuiu em oito, empatou em duas e subiu de 540 para
 em cinco dessas onze. Em ALG\_20262, nenhuma das cinco sementes anteriores
 nem das vinte da campanha de 24~h produziu grade factível no prazo.
 
-\subsection{Alcance das comparações}
-O confronto entre as duas campanhas é descritivo. Para o ALNS, mudaram
+\subsection{O que o pareamento permite concluir}
+A comparação de cada lote inicial com a coleta de 24~h é descritiva. Para o ALNS, mudaram
 a máquina e as sementes. Para o BRKGA, a máquina foi a mesma, mas as
 vinte sementes da campanha pareada deram mais oportunidades de atingir
 uma FO baixa do que as cinco da coleta anterior.
@@ -372,17 +373,15 @@ restantes ao excluir ALG\_20252.
 A qualidade operacional precisa ser interpretada junto às parcelas da FO e
 às simplificações das entradas. Salas escolhidas na reconstrução do Manual,
 turmas agregadas e exclusão de ofertas delimitam a comparação. Na Universidade
-da Cidade do Cabo, \citeonline{rakotonirainy:23} compararam as soluções com
+da Cidade do Cabo, \citeonline{thompson:23} compararam as soluções com
 a grade manual de 2022 e submeteram os horários à avaliação dos responsáveis
 pelo curso. Na UFES, a redução da FO quantifica a melhoria agregada segundo
 os pesos atribuídos aos seis critérios. A preferência dos responsáveis por uma das grades
 e as dificuldades que identificariam em sua implantação permanecem em aberto.
 
-\clearpage
 \input{../tabelas/brkga_ufes_uma_chave_180s.tex}
 \input{../tabelas/brkga_ufes_comparacao_24h.tex}
 
-\clearpage
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth,height=.67\textheight,keepaspectratio]{../Artigo_SBPO2026_LaTeX/figuras/resultados/fo_tempo_alns_r02_20_sementes.pdf}
@@ -414,17 +413,208 @@ Nas onze instâncias com grade factível, a FO média continuou a diminuir
 entre 120 e 180~s. O painel de ALG\_20262 fica sem curva.
 \end{minipage}
 \end{figure}
-\clearpage
 
-\section{Ablação, sensibilidade e estudo fatorial}
-O ALNS vigente da UFES executa a seleção reativa. Uma medida futura do efeito da
-adaptação exigiria um controle com os mesmos operadores, parâmetros, iniciais,
-orçamento e sementes. Na Tabela~4 de \citeonline{kiefer:17}, as probabilidades
-fixas já incorporavam a experiência de execuções adaptativas anteriores.
-No controle uniforme da UFES, cada operador de uma família teria a mesma
-probabilidade de escolha durante a busca. Como o lote temporal mediu apenas
-a política reativa, permanece em aberto quanto da melhoria sobre as iniciais
-também seria obtido por sorteio uniforme.
+
+\subsection{Quarenta sementes por semestre na coleta de 48 horas}
+\label{sec:ufes-48h}
+
+A coleta de 48~h repetiu o confronto na VIXNBK235659, na revisão
+\texttt{b0db1d2c}, com 40 novas sementes (314027021 a 314027060) e o mesmo
+prazo de 180~s por busca. São 960 tentativas. O ALNS entregou 480/480
+grades e o BRKGA de uma chave entregou 440/480. As 40 ausências
+concentram-se em ALG\_20262. Nos 440 pares com duas grades, o ALNS teve
+custo menor em 439. A mediana das diferenças por instância variou de 115
+a 1.195 pontos, correspondendo a reduções medianas entre 14,98\% e 82,93\%
+do custo do BRKGA. Essas estatísticas de custo descrevem as onze instâncias
+comparáveis. O semestre em que o BRKGA deixou a coordenação sem grade
+integra a cobertura dos doze.
+
+A Figura~\ref{fig:ufes-dispersao-48h} indica se a diferença entre métodos
+se mantém ao variar a semente. Nos onze semestres com duas séries completas,
+o intervalo entre o primeiro e o terceiro quartis do ALNS está mais próximo
+do ótimo que o intervalo do BRKGA. O ALNS alcançou o ótimo em 18 buscas,
+uma em ALG\_20232 e 17 em ALG\_20241. O BRKGA ficou acima dele nas 440
+buscas que entregaram grade. A mediana do excesso sobre o ótimo, por
+instância, variou de 5 a 32,5 pontos no ALNS e de 120 a 1.212,5 no BRKGA.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{../Artigo_ICCSA2027_AAMDA/figuras/dispersao_ufes_48h.pdf}
+\caption{Distância ao ótimo na coleta UFES de 48~h. Cada símbolo marca a
+mediana e o segmento liga o primeiro e o terceiro quartis das 40 sementes.
+O eixo usa escala de raiz quadrada, rotulada em pontos de custo.}
+\label{fig:ufes-dispersao-48h}
+\fonte{Execuções da comparação de 48~h na VIX e ótimos da referência MILP.
+A indicação 0/40 significa que nenhuma busca produziu grade factível.}
+\end{figure}
+
+A distribuição dos resultados também admite exceções. Em Alegre 2026/1,
+na semente 314027039, o BRKGA chegou a 915 pontos e o ALNS
+a 1.815, dos quais 1.000 por sobrecarga docente. Nessa execução o ALNS
+ficou 1.100 pontos acima do ótimo, embora na metade central das 40 buscas
+a distância variasse de 20 a 35 pontos. Em ALG\_20251, ocorreu outra forma
+de dispersão. O ALNS ficou entre 720 e 750 pontos, com desvio padrão
+amostral de 7,53. O BRKGA variou de 920 a 2.950, com desvio padrão de
+448,46. Houve uma ocorrência de sobrecarga em 31 de suas grades e duas
+em outras duas. O peso de 1.000 pontos por evento explica parte importante
+dessa variação.
+
+Para identificar a origem dessas diferenças, decompusemos cada par de grades
+nas seis parcelas ponderadas da UFES (Tabela~\ref{tab:parcelas-pares-48h}).
+Em Alegre 2025/1, a diferença média foi de 1.123,75 pontos, dos quais 875
+vieram da sobrecarga docente. No mesmo semestre, o BRKGA poupou, em média,
+17,5 pontos em compactação curricular. Em Vitória 2026/1, por sua vez,
+187,5 dos 275 pontos de diferença média vieram da compactação. Com peso
+100 por aula isolada em um currículo, isso equivale, em média, a quase
+duas ocorrências a mais por grade do BRKGA. A soma dos custos, sozinha,
+oculta que os dois semestres pedem intervenções distintas.
+
+% Fonte: outputs/ufes/alns/campanhas/comparacao_alns_brkga_vix_48h/execucoes.csv
+% SHA-256 8e2ca6f2b25f7229576f76defde00f072ad7319569bedf55b1d565a949324023.
+% Pareamento exato por (instancia, semente). Para cada uma das 920 grades factíveis,
+% soma das seis parcelas == fo == fo_ate_180s. Média das diferenças nos 40 pares.
+\begin{table}[htbp]
+\centering\small
+\caption[Origem das diferenças de custo entre os métodos na coleta de 48 horas]%
+{Diferença média por componente na coleta de 48~h da UFES. Em cada par
+de grades aos 180~s, subtraímos o custo do ALNS do custo do BRKGA.
+Um valor positivo indica menor penalidade no ALNS.}
+\label{tab:parcelas-pares-48h}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Instância & \shortstack{Estab.\\sala} & Janelas & \shortstack{Estab.\\horário} &
+\shortstack{Compact.\\currículo} & \shortstack{Optativas\\fora do turno} &
+\shortstack{Sobre-\\carga} & Total \\
+\midrule
+ALG\_20232 & $87{,}1$ & $75{,}0$ & $63{,}8$ & $2{,}5$ & $40{,}0$ & $0{,}0$ & $268{,}4$ \\
+ALG\_20241 & $54{,}4$ & $3{,}8$ & $58{,}8$ & $-32{,}5$ & $32{,}5$ & $0{,}0$ & $116{,}9$ \\
+ALG\_20251 & $89{,}5$ & $71{,}3$ & $65{,}5$ & $-17{,}5$ & $40{,}0$ & $875{,}0$ & $1.123{,}8$ \\
+ALG\_20252 & $94{,}1$ & $112{,}5$ & $49{,}9$ & $5{,}0$ & $5{,}0$ & $0{,}0$ & $266{,}5$ \\
+ALG\_20261 & $91{,}6$ & $38{,}8$ & $61{,}9$ & $-20{,}0$ & $20{,}0$ & $-25{,}0$ & $167{,}3$ \\
+ALG\_20262 & \multicolumn{7}{c}{Nenhum par com duas grades factíveis} \\
+\midrule
+VIX\_20232 & $37{,}6$ & $0{,}0$ & $14{,}5$ & $100{,}0$ & $0{,}0$ & $0{,}0$ & $152{,}1$ \\
+VIX\_20241 & $46{,}9$ & $0{,}0$ & $17{,}3$ & $100{,}0$ & $0{,}0$ & $0{,}0$ & $164{,}1$ \\
+VIX\_20251 & $82{,}8$ & $7{,}5$ & $38{,}5$ & $100{,}0$ & $0{,}0$ & $0{,}0$ & $228{,}8$ \\
+VIX\_20252 & $78{,}4$ & $15{,}0$ & $21{,}5$ & $12{,}5$ & $0{,}0$ & $0{,}0$ & $127{,}4$ \\
+VIX\_20261 & $74{,}9$ & $1{,}3$ & $11{,}4$ & $187{,}5$ & $0{,}0$ & $0{,}0$ & $275{,}0$ \\
+VIX\_20262 & $45{,}3$ & $0{,}0$ & $13{,}5$ & $100{,}0$ & $0{,}0$ & $0{,}0$ & $158{,}8$ \\
+\bottomrule
+\end{tabular*}
+\fonte{Elaboração própria com as 40 sementes por semestre na VIX.
+Valores em pontos, arredondados a uma casa decimal após o cálculo das médias.}
+\end{table}
+
+\subsubsection{Por que faltaram grades em Alegre em 2026/2?}
+
+A capacidade das salas é obrigatória na UFES. Em ALG\_20262, vinte aulas
+noturnas têm mais de 40 estudantes. Só S1 e S4 comportam essas turmas,
+com dez horários disponíveis em cada sala. Usar qualquer desses vinte
+lugares na grade para uma turma menor impede acomodar uma das maiores.
+Os dois encontros fixos de ALGONUM, com 32 estudantes, poderiam usar S9.
+No primeiro encontro, as três salas empatam em custo. O desempate por
+código conserva S1 e S4 na lista de dois candidatos, excluindo S9.
+Independentemente da chave sorteada, ficam no máximo 19 horários para as
+vinte aulas. A inicial do ALNS já atribui S9 a ALGONUM. Em ALG\_20252,
+também com 99 aulas, apenas 18 exigem as salas grandes e as 40 buscas do
+BRKGA terminaram com grade. O número total de aulas sozinho oculta essa
+diferença de disponibilidade.
+
+\subsubsection{O que mudou em relação às oito grades institucionais?}
+
+Comparadas às reconstruções da Tabela~\ref{tab:manual-ufes}, as 80 buscas
+de cada método nos dois semestres de Alegre tiveram custo menor. Em 2023/2,
+a sobrecarga docente caiu de dez para um evento em todas as grades dos dois
+métodos. Em 2024/1, caiu de oito para zero. A magnitude da economia depende
+da docência adotada no Manual. Em Vitória, cada método reduziu a FO em
+240/240 buscas. As reduções percentuais medianas por semestre variaram de
+66,03\% a 96,30\% no ALNS e de 51,76\% a 78,84\% no BRKGA. O ALNS eliminou
+as janelas nas 240 grades e o BRKGA, em 221. O BRKGA aumentou o número
+de salas adicionais por disciplina nas 240. Assim, uma coordenação que
+privilegie manter uma turma na mesma sala encontra nessa parcela uma
+informação que a redução global do custo, por si só, esconde.
+
+\section{Quanto melhora a grade ao prolongar a busca na UFES?}
+\label{sec:piloto-ufes-480}
+
+Na coleta de 48~h, as 920 buscas que entregaram grade já tinham uma solução
+aos 45~s. No último trecho de 45~s, 149 das 480 buscas do ALNS e 371 das
+440 factíveis do BRKGA ainda reduziram a FO. Restava saber se, ao ultrapassar
+os 180~s, as mesmas buscas continuariam a melhorar e se mudaria a ordem dos
+métodos. Para examinar essa questão sem usar os seis semestres reservados,
+o piloto da VIX acompanhou três sementes em cada uma das seis instâncias de
+treino, por método, até 480~s. Os marcos da Figura~\ref{fig:piloto-melhorias}
+são observações sucessivas das mesmas 36 trajetórias.
+
+% Resumo e diagnóstico em outputs/acervo/ufes/derivados/pilotos_iccsa_vix/selecionados/.
+% Contagens agregadas por instância, para as sementes de busca 76381011 a 76381013.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.43cm,y=0.60cm,font=\small]
+  \foreach \x in {0,3,6,9,12,15,18}{
+    \draw[black!18] (\x,0.4) -- (\x,5.8);
+    \node[below] at (\x,0.4) {\x};
+  }
+  \foreach \a/\b/\y/\tempo in {7/18/4.4/{180 a 360~s},2/11/1.6/{360 a 480~s}}{
+    \node[anchor=east] at (-0.5,\y+0.35) {\tempo};
+    \fill[black!75] (0,\y+0.40) rectangle (\a,\y+0.97);
+    \draw[fill=black!20] (0,\y-0.35) rectangle (\b,\y+0.22);
+    \node[right] at (\a,\y+0.69) {\a};
+    \node[right] at (\b,\y-0.06) {\b};
+  }
+  \node at (9,-0.8) {Buscas com redução de custo (entre 18 por método)};
+  \fill[black!75] (3,6.2) rectangle (3.65,6.7);
+  \node[anchor=west] at (3.9,6.45) {ALNS};
+  \draw[fill=black!20] (10,6.2) rectangle (10.65,6.7);
+  \node[anchor=west] at (10.9,6.45) {BRKGA};
+\end{tikzpicture}
+\caption{Frequência de melhoria nas trajetórias do piloto de 480~s da UFES.
+Uma busca pode reduzir seu custo nos dois intervalos.}
+\label{fig:piloto-melhorias}
+\fonte{Piloto na VIXNBK235659, revisão \texttt{2477d81}. Seis instâncias
+de treino e sementes 76381011, 76381012 e 76381013.}
+\end{figure}
+
+Aos 180~s, as 36 buscas já tinham grade factível. Até 480~s, todos os
+18 resultados do BRKGA melhoraram, frente a sete do ALNS. Ainda assim,
+o ALNS apresentou menor FO nos 18 pares em cada um dos três marcos.
+Em Vitória 2025/1, por exemplo, o BRKGA melhorou nas três sementes nos
+dois minutos finais. A diferença mediana pareada a favor do ALNS passou
+de 195 para 190 pontos. Para a coordenação, esperar produziu refinamentos
+em grades já disponíveis e aproximou os métodos, sem inverter a escolha
+por custo nessa amostra.
+
+Em Alegre 2024/1, os três custos do BRKGA aos 360~s eram 220, 215 e
+235. Aos 480~s eram 205, 215 e 225 nas respectivas sementes. As reduções
+foram 6,82\%, zero e 4,26\%, cuja mediana é 4,26\%. A diferença entre
+as medianas dos custos (220 e 215) sugeriria 2,27\%, pois sementes
+diferentes ocupam a posição central. O cálculo por trajetória preserva a
+pergunta experimental. Em nenhum dos métodos houve ganho mediano de pelo
+menos 5\% em duas instâncias entre 360 e 480~s, critério de relevância
+adotado no piloto. As 11 melhorias tardias do BRKGA justificam examinar
+prazos mais longos no treino antes de fixar a duração da avaliação.
+
+Em um estudo separado a 480~s, mantivemos a configuração do ALNS e as
+grades iniciais e dobramos apenas o horizonte térmico de 4.757 para 9.514
+iterações, com três novas sementes por instância. As 36 buscas entregaram
+grade. O tempo mediano até a temperatura mínima passou de 167,74 para
+338,89~s. Em cinco dos 18 pares o horizonte maior reduziu o custo final,
+em seis houve empate e em sete o custo foi maior. A mediana das seis
+reduções percentuais medianas por instância foi zero, e nenhuma alcançou
+5\%. Conservamos, portanto, o horizonte de 4.757 iterações para o orçamento
+estudado. O número de iterações nessa decisão governa o resfriamento. O
+tempo total continua sendo o critério de parada.
+
+\section{Limites da comparação e explicações concorrentes}
+\label{sec:limites-evidencia}
+
+\subsection{Contribuição da seleção reativa}
+Quanto da melhoria sobre a inicial decorre de favorecer os operadores que
+produzem boas candidatas? Na Tabela~4 de \citeonline{kiefer:17}, até as
+probabilidades fixas incorporam informação de buscas adaptativas anteriores.
+Na UFES, seria possível comparar a regra reativa com um sorteio uniforme em
+cada família, mantendo operadores, parâmetros, iniciais, prazo e sementes.
+As coletas relatadas aqui avaliaram o método com a regra reativa.
 
 O estudo fatorial UFES implementado cruza 16 destrutivos e 11 reparos, usando
 um par fixo por célula, e inclui o portfólio completo como referência adicional.
@@ -436,52 +626,29 @@ $y_{dr}-\bar y_{d\cdot}-\bar y_{\cdot r}+\bar y_{\cdot\cdot}$,
 com contrastes resumidos entre sementes em cada instância. Blocos incompletos
 são identificados e não sustentam inferência de efeito.
 
-A comparação inferencial entre dois métodos utiliza blocos por instância e
-pode empregar Wilcoxon pareado; para vários métodos, Friedman com pós-teste
-e correção apropriada às comparações. O teste deve acompanhar magnitude,
-dispersão e tamanho da amostra, sem transformar sementes em novas instâncias.
-Esses testes de avaliação final têm propósito distinto do Friedman interno
-usado pelo irace para eliminar configurações durante o treino.
 
+\subsection{Generalização e utilidade para a coordenação}
 
+Na coleta UFES de 48~h, máquina e prazo foram comuns aos métodos. As
+configurações, porém, haviam sido selecionadas a 180~s por busca para o
+ALNS e a 600~s para o BRKGA. A dispersão do ALNS também é condicionada
+à grade inicial de cada instância. No ITC, a revisão de uma chave amplia
+o esforço total de sintonia dessa versão nos dois contrastes planejados.
+Já a Tabela~\ref{tab:itc-brkga-chaves-21} compara as representações
+com os demais parâmetros fixos.
 
-\section{Ameaças à validade}
+\citeonline{decoster:22} mostram que as características das instâncias
+influenciam a classificação dos algoritmos no CB-CTT. No diagnóstico
+com uma semente, os 21 pares incluem duas entradas equivalentes e não
+medem a dispersão entre sementes. Na avaliação prospectiva, os testes de
+postos terão seis ou sete instâncias por problema. Por isso, apresentaremos
+as diferenças por instância e repetiremos a análise sem \texttt{comp15},
+conforme a Seção~\ref{sec:protocolo-oficial}.
 
-A sintonia ALNS incluiu ALG\_20252, hoje no teste, e excluiu VIX\_20251,
-hoje no treino. A sintonia BRKGA seguiu a partição corrente. A exposição
-prévia de ALG\_20252 limita a interpretação de sua FO como medida de
-generalização. A auditoria de exposição dos demais lotes permanece pendente.
-Variar a semente de busca do ALNS mantém a inicial da instância fixa. As
-estatísticas medem a dispersão sob essa escolha da grade inicial.
-
-Também há um limite para interpretar a factibilidade de uma grade do
-ponto de vista dos estudantes. Na UFES, o avaliador impede sobreposições
-entre aulas que compartilham um currículo, inclusive por vínculo optativo.
-\citeonline{steiner:25} usam a demanda individual por disciplinas para
-distribuir estudantes entre turmas paralelas depois de construir a grade.
-Sem essa informação nas instâncias UFES, a comparação com o Manual mede
-a qualidade nos seis componentes da FO. Ela não permite estimar quantos
-estudantes conseguiriam cursar todas as disciplinas pretendidas.
-
-Inferência entre métodos usa instâncias como blocos, com efeitos e dispersão
-reportados. Poucas instâncias limitam potência. A contribuição reativa exige
-ablação contra seleção uniforme; fatorial de pares fixos não a substitui.
-
-\citeonline{decoster:22} mostram que, no CB-CTT, o desempenho relativo dos
-algoritmos varia com as características das instâncias. Os autores também
-registram a equivalência de \texttt{comp03} e \texttt{comp15}. A verificação
-do projeto confirma que as duas representam o mesmo problema UD2 após
-renomeação das salas.
-Assim, embora \texttt{comp15} permaneça no conjunto final, ela repete um
-problema do treino. O protocolo prevê apresentar a avaliação também sem essa
-instância.
-
-Os tempos de máquinas diferentes, as execuções com e sem perfilamento e os
-resultados de orçamento incompleto são apresentados separadamente.
-O diagnóstico temporal entre ALNS e BRKGA no ITC manteve as configurações de base nas três
-partições e utilizou uma única semente de busca. Assim, os 21 pares
-descrevem essa realização e incluem duas entradas equivalentes.
-Na UFES, a campanha pareada igualou máquina, sementes e orçamento de avaliação
-dos métodos. O alcance do resultado depende das configurações selecionadas,
-com 180~s por execução na sintonia do ALNS e 600~s na do BRKGA.
-Isolar o efeito da seleção reativa exige ainda a ablação.
+Por fim, a grade factível compatibiliza os currículos representados. Para
+estimar quantos estudantes conseguiriam fazer todas as disciplinas desejadas,
+seria preciso conhecer a demanda individual, informação que
+\citeonline{steiner:25} usam na distribuição entre turmas paralelas.
+Na UFES, as seis penalidades medem as preferências modeladas, e a comparação
+com o Manual depende da oferta, da docência e das salas reconstruídas.
+A adoção de uma grade pelo curso exige a apreciação das pessoas que a utilizam.

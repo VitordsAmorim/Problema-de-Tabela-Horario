@@ -1,25 +1,29 @@
-\section{Preparação das grades iniciais do ALNS}
+\section{Origem das grades iniciais e contabilização do tempo}
 \label{sec:iniciais-cem-sementes}
 
-O ALNS parte de uma grade factível salva para cada instância. Sua FO inicial
-é o custo calculado pelo avaliador UFES para a grade gerada pelo construtivo.
-As sementes da busca variam entre repetições e todas as repetições da mesma
-instância partem da mesma grade. A revalidação confere os dados da instância,
-os pesos, a assinatura do modelo e as fixações antes da busca.
+Para interpretar a primeira melhoria do ALNS é preciso conhecer a grade que
+o método recebeu. A mesma redução de 50 pontos pode aproximar a inicial do
+ótimo ou ainda deixar grande distância até ele. Registramos, por isso, o
+construtivo, a semente usada, o custo inicial e quanto do orçamento foi
+necessário para produzir aquela grade.
 
-Em sete instâncias, a construção por FO gulosa foi executada com as sementes
-1001 a 1100. Selecionou-se a menor FO factível, usando a menor semente em
-caso de empate (Tabela~\ref{tab:iniciais-temporais}). A sintonia do ALNS
-usou as seis instâncias indicadas na tabela. A coleta posterior incluiu
-também VIX\_20251. Nas cinco instâncias restantes, a grade escolhida foi
-a melhor factível entre os construtivos do portfólio com a semente 42.
+Nas coletas históricas da UFES, cada instância tinha uma grade inicial salva.
+Em sete delas, a inserção gulosa por FO foi executada com as sementes de
+1001 a 1100. Selecionou-se a menor FO factível, com desempate pela menor
+semente (Tabela~\ref{tab:iniciais-temporais}). Nas cinco restantes,
+selecionou-se a melhor construção factível entre os quatro métodos da
+Seção~\ref{sec:iniciais} com a semente 42. No conjunto das doze, a inserção
+gulosa forneceu onze grades. Em ALG\_20262, a grade veio do construtivo que
+prioriza a aula com menos opções e a inserção que preserva mais alternativas.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Iniciais da coleta ALNS selecionadas por FO gulosa em 100 sementes.}
+\caption{Sete grades iniciais da coleta histórica UFES escolhidas entre 100
+construções gulosas por instância. A última coluna identifica a sintonia
+de cinco dias do ALNS.}
 \label{tab:iniciais-temporais}
 \begin{tabular}{lrrl}\hline
-Instância & Semente de construção & FO inicial & Usada na sintonia ALNS \\\hline
+Instância & Semente de construção & FO inicial & Sintonia histórica \\\hline
 ALG\_20232 & 1035 & 1505 & Sim \\
 ALG\_20241 & 1086 & 195 & Sim \\
 ALG\_20251 & 1052 & 925 & Sim \\
@@ -37,3 +41,16 @@ A seleção entre todas as construções pertence à preparação do experimento
 Quando se executa o portfólio com semente 42, o custo creditado inclui os
 construtivos usados para escolher a grade. O BRKGA gera a população inicial
 dentro de seu próprio orçamento.
+
+Na comparação de 48~h, os custos de construção medidos na VIX variaram de
+1,25 a 7,30~s. Na execução de 180~s com débito de 7,30~s, por exemplo,
+restavam no máximo 172,70~s para as outras etapas. Já o piloto ICCSA
+reuniu as seis iniciais gulosas correspondentes ao treino dos dois campi,
+incluindo VIX\_20251. Para cada inicial, as três sementes de busca modificam
+a sequência de movimentos a partir da mesma grade.
+
+Ao carregar cada inicial, a busca confere a instância, os pesos, a versão
+do modelo e as fixações. No ITC, a mesma precaução se aplica aos dados
+oficiais e ao construtivo próprio do ALNS. Desse modo, é possível atribuir
+uma variação de custo entre sementes à trajetória de busca sem confundi-la
+com a troca de grade inicial.

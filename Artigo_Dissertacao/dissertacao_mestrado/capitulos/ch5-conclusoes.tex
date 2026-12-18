@@ -1,56 +1,84 @@
-\chapter{Considerações Finais}
+\chapter{Considerações finais}
 \label{sec-conclusoes}
-A implementação oferece um fluxo verificável entre entrada, construção salva,
-ALNS reativo e solução final validada. Testes de restrições, avaliação
-incremental e trajetória distinguem melhoria da FO de factibilidade.
-O BRKGA usa decodificadores determinísticos próprios para UFES e ITC. No
-ITC, a suíte confronta com o validador oficial as grades de uma busca curta
-do ALNS e as obtidas ao decodificar um cromossomo por instância no BRKGA.
-Na UFES, restrições como capacidade de sala e elegibilidade docente exigem
-verificação no modelo local. Com a mesma formulação MILP, CPLEX e HiGHS
-comprovaram o ótimo nas doze instâncias reais e na Toy. Dois certificados
-do HiGHS vieram da campanha complementar. O GLPK igualou a FO ótima da
-Toy e de quatro instâncias de Vitória e encerrou essas buscas por tempo.
-Esses valores permitem medir a distância ao ótimo de grades
-que atendam às mesmas fixações e sejam avaliadas com os mesmos dados e pesos.
 
-Com a configuração \texttt{r02\_elite004}, selecionada na sintonia temporal
-de cinco dias, o ALNS produziu grades factíveis nas 240 execuções de 180~s
-na Brisingr. A redução média por instância em relação à FO da grade
-construtiva variou de 11,96\% a 92,47\%. A melhor FO ficou a menos de 5\%
-do ótimo em dez das doze instâncias e igualou o ótimo de 115 em ALG\_20241.
-Nos seis semestres de Vitória, as melhores grades também superaram a
-referência Manual reconstruída sob o modelo institucional.
+Quando a coordenação precisa publicar a oferta, o primeiro resultado que importa
+é dispor de uma grade completa. Só então faz sentido perguntar se seria possível
+evitar uma janela entre aulas ou usar a mesma sala ao longo da semana. Nesta
+dissertação, essas duas perguntas conduziram a uma terceira, sobre quanto se ganha
+ao prolongar a busca. Os experimentos do Capítulo~\ref{cap:resultados} permitem
+respondê-las para as configurações, as instâncias e os prazos já estudados.
 
-O BRKGA com uma chave por aula foi sintonizado com 600~s por execução e
-avaliado com 180~s na VIXNBK235659. A configuração \texttt{r02\_elite002}
-produziu 55 grades factíveis em 60 execuções e também melhorou a FO da
-grade Manual nos seis semestres em que essa referência estava disponível.
-Em ALG\_20262, as cinco tentativas terminaram sem solução factível no
-prazo. O ALNS produziu vinte grades factíveis nesse caso a partir da
-inicial construtiva, cujo custo foi contabilizado no orçamento.
+\section{O que as buscas entregaram}
 
-As seis instâncias reservadas têm aprovação por hash. ALG\_20252 participou
-da sintonia e da seleção ALNS. O alcance das conclusões sobre generalização
-depende de auditar a exposição das demais instâncias. Na campanha pareada de
-24~h, os dois métodos usaram a mesma máquina, vinte sementes por instância e
-180~s por execução. O ALNS obteve grades factíveis em 240 das 240 buscas,
-o BRKGA em 220 das 240. A melhor FO do ALNS ficou a menos de 5\% do
-ótimo em onze das doze instâncias. O efeito da seleção reativa exige uma ablação com todos os
-demais fatores controlados.
+Na coleta de 48~h da UFES, cada método recebeu 180~s para cada uma de 40 sementes
+por instância. O ALNS dispunha de uma grade inicial factível, com o custo de sua
+construção contabilizado, e conseguiu melhorá-la em todas as 480 buscas. O BRKGA
+de uma chave construiu a própria população e entregou 440 grades factíveis.
+As 40 ausências correspondem a um único semestre. Em Alegre 2026/2, ao destinar
+uma das duas salas grandes a uma aula que cabia numa sala menor, o decodificador
+deixava, no máximo, 19 horários admissíveis para vinte aulas numerosas. Como
+mantinha as alocações anteriores, essa escolha impedia completar a grade. Para
+essa configuração, aumentar o prazo preservaria o bloqueio.
 
-No ITC, as 42 execuções de 180~s na Brisingr produziram grades aceitas
-pelo validador oficial. Com a semente de busca 7, o ALNS obteve custo menor
-que o BRKGA em cada uma das 21 instâncias e atingiu dois ótimos, 5 em
-\texttt{comp01} e zero em \texttt{comp11}. O confronto com várias sementes
-de busca permanece aberto. A avaliação final deve considerar a equivalência
-entre \texttt{comp03}, do treino, e \texttt{comp15}, do conjunto final.
+Nas onze instâncias em que ambos os métodos completaram a grade, o ALNS obteve
+menor custo em 439 de 440 pares. A exceção em Alegre 2026/1 ajuda a interpretar o
+que se mede. Nessa semente, a grade do ALNS custou 1.815 pontos, mil dos quais
+decorreram de sobrecarga docente. A grade do BRKGA custou 915 pontos. Já em
+Vitória 2024/1, uma grade do ALNS reduziu de 945 para 30 pontos o custo da oferta
+institucional reconstruída, ao eliminar as aulas isoladas no currículo e as
+janelas docentes e deixar seis unidades de variação de horário. Os dois exemplos
+mostram como ler a função objetivo em termos de quem ensina e de quem frequenta
+as disciplinas. As oito reconstruções institucionais abrangem seis semestres de
+Vitória e dois de Alegre. Nos dois de Alegre, os custos dependem também da
+atribuição adotada de um docente por disciplina.
 
-O fechamento da pesquisa depende de concluir essas comparações e relacionar
-os ganhos às parcelas da FO e à utilidade das grades. A referência Manual
-torna a melhoria interpretável no caso UFES, mas é uma reconstrução com salas
-e simplificações declaradas. Apreciação institucional das grades e identificação
-das preferências não representadas delimitam sua aplicação prática. Os
-resultados disponíveis estabelecem uma base verificável de modelagem,
-implementação e melhoria de soluções; as conclusões causais e de generalização
-continuam vinculadas às etapas experimentais ainda pendentes.
+Os ótimos certificados com a formulação inteira oferecem outra referência. Na
+mesma coleta da UFES, o ALNS atingiu o ótimo em 18 buscas, distribuídas entre
+Alegre 2023/2 e Alegre 2024/1. No diagnóstico de 180~s do ITC, o validador oficial
+aceitou as 42 grades e confirmou os respectivos custos. Com uma semente por
+instância, a vantagem mediana do ALNS sobre o BRKGA foi de 245 pontos. O ALNS
+atingiu o ótimo em \texttt{comp01} e \texttt{comp11}. Aqui cada ponto se refere
+às penalidades do ITC. Por exemplo, uma sala pequena pode produzir uma grade
+factível de custo elevado, enquanto a mesma escolha na UFES inviabilizaria a grade.
+
+O piloto nas seis instâncias de treino da UFES responde à pergunta sobre a espera.
+Todas as 36 buscas já tinham uma grade aos 180~s. Entre esse instante e os
+480~s, o custo caiu nas 18 buscas do BRKGA e em sete das 18 do ALNS. Entre
+360 e 480~s, houve melhoria em onze buscas do BRKGA e duas do ALNS. Embora o
+BRKGA tenha melhorado com maior frequência, ao fim dos 480~s o ALNS ainda
+oferecia a grade de menor custo nos 18 pares. A definição do prazo comum da
+avaliação UFES depende de observar buscas mais longas no treino.
+
+\section{Contribuição e alcance da avaliação}
+
+A contribuição algorítmica está na forma de usar a informação de uma tentativa
+de remoção e reparo. O ALNS proposto avalia a candidata mesmo quando a rejeita
+como próximo estado. Ao final do bloco, os custos dessas tentativas influenciam
+as probabilidades de voltar a escolher cada operador. A aplicação aos dois
+problemas conserva esse mecanismo e altera os movimentos e o avaliador conforme
+as regras locais. Os resultados medem o desempenho de cada método completo.
+Para estimar a parcela do ganho atribuível à regra reativa, seria preciso variar
+essa regra mantendo as mesmas iniciais, os operadores, o prazo e as sementes.
+
+A construção do BRKGA também explica por que cobertura e custo merecem resultados
+separados. Na seleção original de uma chave no ITC, a primeira colocada pelo posto
+médio reduziu o custo em 57 dos 65 pares com duas grades. Nas cinco buscas de
+\texttt{comp05}, só a referência entregou grade nesse confronto. A enumeração das
+escolhas iniciais mostrou que nenhum dos 26 inícios possíveis com uma chave e
+lista de tamanho dois reserva à disciplina \texttt{Bibgra} os dois períodos de
+que precisa. Por isso a nova sintonia de uma chave no treino parte de listas
+com pelo menos três candidatos. O esforço adicional de configuração integra a
+interpretação dos dois contrastes do ITC.
+
+O protocolo prevê 120 buscas nas seis instâncias reservadas da UFES e 210 nas sete
+do ITC, com dez sementes comuns por instância e método dentro de cada problema.
+A análise do ITC será repetida sem \texttt{comp15}, equivalente a \texttt{comp03}
+do treino. Na UFES, os resultados prospectivos deverão ser interpretados à luz
+da exposição anterior das instâncias, em especial o uso de Alegre 2025/2 na
+seleção histórica do ALNS.
+
+Quanto vale para um curso trocar de sala mais vezes se isso reduzir os dias em
+que os estudantes vão ao campus para uma única aula? As grades reconstruídas
+permitem apresentar essa escolha às coordenações, aos docentes e aos estudantes.
+Conhecer suas razões para preferir uma grade ajudaria a verificar se os pesos
+atribuídos às penalidades representam as condições em que ela seria adotada.

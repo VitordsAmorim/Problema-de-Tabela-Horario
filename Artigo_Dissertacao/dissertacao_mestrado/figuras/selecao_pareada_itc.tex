@@ -1,0 +1,47 @@
+% Fonte: outputs/itc/brkga/irace/iccsa2027_itc_vix_78s_brkga_uma_chave_selecao/
+% eventos_melhoria.csv, SHA-256 b83ca0d9536539213202c7f2a23fac3c557ee47953b26b3c5cecec843bf8fe5a.
+% Para cada (configuração, instância, semente), tomar o menor custo registrado até 78 s.
+% As cinco diferenças em cada linha seguem a ordem das sementes 864001 a 864005.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.71mm,y=6mm,font=\sffamily\small]
+  \foreach \linha in {2,4,6,8,10,12,14}
+    \fill[black!4] (-70,\linha-.5) rectangle (80,\linha+.5);
+  \foreach \valor in {-60,-40,-20,20,40,60,80}
+    \draw[black!20] (\valor,.5) -- (\valor,14.5);
+  \draw[black!75] (0,.5) -- (0,14.5);
+  \foreach \linha/\nome in {14/01,13/02,12/03,11/04,10/05,9/06,8/07,7/08,
+                             6/09,5/10,4/11,3/12,2/13,1/14}
+    \node[anchor=east] at (-71,\linha) {\texttt{comp\nome}};
+  \foreach \linha/\valores in {
+    14/{-32,-65,-62,-29,-59},13/{12,18,40,47,4},12/{-3,12,16,36,29},
+    11/{28,46,25,13,43},9/{7,40,53,75,33},8/{32,38,34,55,37},
+    7/{2,12,7,0,5},6/{3,17,66,32,26},5/{24,47,59,46,26},
+    4/{40,13,-13,18,6},3/{5,11,57,48,6},2/{30,30,41,42,33},
+    1/{19,16,63,37,10}}{
+    \foreach \valor [count=\semente] in \valores
+      \fill[black!80] (\valor,{\linha+(\semente-3)*.14}) circle[radius=1.9pt];
+  }
+  \node[fill=white,inner sep=2pt,font=\sffamily\footnotesize] at (5,10)
+    {Sem pares com duas grades factíveis};
+  \draw[black!65] (-70,.45) -- (80,.45);
+  \foreach \valor in {-60,-40,-20,0,20,40,60,80}
+    \node[anchor=north,font=\sffamily\footnotesize] at (\valor,.40) {\(\valor\)};
+  \node at (5,-.85) {Custo da referência menos custo da primeira colocada (pontos)};
+\end{tikzpicture}
+\caption[Diferenças de custo por semente na seleção original do BRKGA de uma chave]%
+{Diferenças de custo entre a referência e a primeira colocada na seleção
+original do BRKGA de uma chave. Cada ponto representa uma das cinco sementes
+da instância, com 78~s para cada configuração.}
+\label{fig:selecao-pareada-itc}
+\fonte{Elaboração própria a partir dos eventos de melhoria das duas configurações
+no treino do ITC na VIX. As sementes vão de 864001 a 864005.}
+\end{figure}
+
+A Figura~\ref{fig:selecao-pareada-itc} mostra por que o posto médio precisa ser
+lido junto com a cobertura e com as diferenças por instância. Em \texttt{comp01},
+a referência teve de 29 a 65 pontos de vantagem nas cinco sementes.
+Em \texttt{comp06}, a primeira colocada economizou de 7 a 75 pontos.
+Já em \texttt{comp05}, a referência entregou cinco grades e a primeira colocada
+ficou sem grade nas cinco buscas. Essa linha expressa a consequência mais importante
+para quem precisa publicar um horário, mesmo sem uma diferença de custo a calcular.

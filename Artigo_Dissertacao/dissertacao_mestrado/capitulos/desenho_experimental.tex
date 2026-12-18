@@ -1,0 +1,154 @@
+\chapter{Desenho experimental e sintonia}
+\label{sec-avaliacao}
+
+Uma coordenação pode dispor de poucos minutos para rever os horários antes de
+abrir a matrícula. Para reproduzir essa decisão, medimos primeiro se o método
+entrega uma grade completa no prazo e, quando há uma grade, quanto ela custa
+segundo as preferências do modelo. Uma busca pode entregar cedo e continuar
+a melhorar a grade. Por isso, guardamos também o instante de cada melhoria.
+O desenho a seguir identifica quais buscas permitem comparar métodos e quais
+servem para escolher configurações.
+
+\section{Instâncias, partições e alcance de cada coleta}
+
+Na UFES, cada instância representa um campus e um semestre
+(Tabela~\ref{tab:instancias-ufes}). Em cada campus, 2023/2, 2024/1 e 2025/1
+compõem o treino da campanha ICCSA. Os três semestres seguintes, 2025/2,
+2026/1 e 2026/2, estão reservados para a comparação após a escolha dos
+perfis. A separação é prospectiva. Os dados dos seis semestres reservados
+já apareceram em coletas anteriores. Em particular, a seleção histórica
+do ALNS incluiu ALG\_20252 no lugar de VIX\_20251. A Toy, por sua vez,
+permite conferir o funcionamento das implementações em uma instância pequena.
+
+\input{../tabelas/instancias_ufes.tex}
+
+O cadastro também mudou entre coletas. Nos quatro semestres de Vitória de
+2025 e 2026, as entradas atuais representam apenas a turma regular de cada
+período da paridade do semestre, com o primeiro subgrupo de laboratório e
+sem optativas. Em Alegre, as testemunhas revalidadas de 2025/1 e 2025/2
+acomodam, respectivamente, 91 e 99 aulas. Uma testemunha mostra que as
+restrições admitem uma grade completa. A grade que inicia a busca do ALNS
+tem sua própria seleção e procedência, descritas adiante. Para que um mesmo
+nome de semestre continue identificando o mesmo problema, cada coleta
+registra o resumo criptográfico dos arquivos, dos pesos e das fixações.
+
+No ITC-2007, a campanha ICCSA usa \texttt{comp01} a \texttt{comp14} para
+calibração, sintonia e escolha, e \texttt{comp15} a \texttt{comp21} para
+teste. Um piloto anterior usou sete instâncias de treino, sete de validação e
+sete reservadas. Mantemos essa partição de origem ao relatar o piloto.
+A verificação de correção utilizou as 21 entradas. Para cada uma, exportamos
+uma grade do ALNS a partir de uma inicial e uma grade decodificada pelo
+BRKGA. O validador oficial recalcula quatro classes de violações obrigatórias
+e quatro parcelas do custo \cite{itc:avaliacao}. Cada resultado precisa
+coincidir com o avaliador do projeto. A conferência das oito parcelas também
+detecta erros que se compensariam no custo total. A concordância verifica a
+medição, independentemente da escolha de parâmetros.
+
+\section{O que se mede em uma busca}
+
+Cada repetição tem uma instância, um método, uma configuração, uma semente
+de busca e, no ALNS, a identificação da grade inicial. As repetições do ALNS
+em cada instância partem da mesma grade. O BRKGA gera a própria população.
+Na UFES, recebe a referência que identifica os dados obrigatórios das aulas fixas. As sementes de
+construção, busca e sintonia são registradas separadamente. O pareamento
+por instância e semente permite comparar duas entregas no mesmo bloco
+experimental, mesmo que os algoritmos façam sorteios distintos.
+
+Considere o instante $t$ contado desde o início do orçamento total da busca.
+Definimos $b(t)$ como o menor custo entre as grades factíveis entregues até
+esse instante. Antes da primeira entrega, $b(t)$ está indefinido. A
+\emph{cobertura} indica quantas das buscas previstas entregaram uma grade
+factível até $t$. Identificamos separadamente as buscas concluídas sem grade,
+as interrupções e as falhas técnicas. Calculamos média, mediana, desvio padrão
+amostral e extremos dos custos apenas entre as grades disponíveis, informando
+sempre quantas buscas contribuíram. Reportar só o mínimo ocultaria o que
+ocorreu nas demais sementes.
+
+Seguindo a distinção entre frequência e magnitude de melhorias discutida por
+\citeonline{lu:11}, contamos quantas buscas reduziram o custo entre $t_a$ e
+$t_b$ e quanto economizaram. Para uma trajetória com grade nos dois instantes,
+o ganho é $b(t_a)-b(t_b)$, incluindo ganhos nulos. A medida complementa
+o tempo até atingir um custo de interesse \cite{lopez:14}. Em um par de métodos
+com duas entregas, usamos $d(t)=b_{\mathrm{BRKGA}}(t)-b_{\mathrm{ALNS}}(t)$.
+Um valor positivo indica vantagem do ALNS. A redução relativa é calculada
+sobre o custo do BRKGA na mesma semente, quando positivo. Só depois resumimos
+as diferenças e os percentuais entre sementes.
+
+O relógio inclui a preparação e o esforço para obter a primeira grade
+(Figura~\ref{fig:orcamento-temporal}). No ALNS, debitamos o custo de
+construção medido na máquina da coleta. No BRKGA, a formação da população
+consome parte do tempo disponível. Os manifestos preservam entradas, revisão
+de código, parâmetros e sementes. As trajetórias identificam a melhor solução
+disponível dentro de cada prazo, inclusive quando a certificação termina depois.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.89\linewidth]{../diagramas/orcamento_temporal.pdf}
+\caption{Etapas contabilizadas no orçamento temporal das meta-heurísticas UFES.}
+\label{fig:orcamento-temporal}
+\fonte{Elaboração própria. As larguras são esquemáticas.}
+\end{figure}
+
+O estudo de \citeonline{lima:24} adotou 180~s para cada uma das cinco
+execuções do ALNS em cinco instâncias, incluindo a Toy. O relato deixa em
+aberto a parcela de tempo da construção. Nos nossos lotes históricos de
+180~s, a máquina e o número de sementes também variam entre coletas. A
+Tabela~\ref{tab:mapa-coletas} identifica os principais conjuntos de
+observações que reaparecem no capítulo de resultados.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Origem das comparações temporais. A coluna de sementes indica repetições
+por método ou representação e instância. Os marcos do piloto pertencem às mesmas buscas.}
+\label{tab:mapa-coletas}
+\begin{tabularx}{\linewidth}{@{}Xlrrl@{}}
+\toprule
+Coleta e pergunta & Máquina & Instâncias & Sementes & Prazo \\
+\midrule
+ITC, métodos de base & Brisingr & 21 & 1 & 180~s \\
+ITC, representação com parâmetros fixos & Brisingr & 21 & 6 & 180~s \\
+ITC, seleção por configuração & VIX & 14 & 5 & 78~s \\
+\addlinespace
+UFES, lote inicial do ALNS & Brisingr & 12 & 20 & 180~s \\
+UFES, lote inicial do BRKGA & VIX & 12 & 5 & 180~s \\
+UFES, comparação de 24~h & VIX & 12 & 20 & 180~s \\
+UFES, comparação de 48~h & VIX & 12 & 40 & 180~s \\
+UFES, piloto do prazo & VIX & 6 & 3 & 480~s \\
+UFES, comparação de horizontes térmicos & VIX & 6 & 3 & 480~s \\
+\bottomrule
+\end{tabularx}
+\fonte{Manifestos das coletas de diagnóstico, comparação e treino.
+VIX abrevia VIXNBK235659.}
+\end{table}
+
+\input{capitulos/protocolo_temporal}
+\input{capitulos/protocolo_sintonia}
+
+\section{Análise prevista para as instâncias reservadas}
+\label{sec:protocolo-oficial}
+
+No ITC, as sete reservadas receberão dez sementes inéditas por instância
+e versão, com 78~s por busca na VIXNBK235659. São 210 buscas para três
+versões. O contraste principal compara o ALNS reativo ao BRKGA de uma chave.
+O segundo compara esse BRKGA ao de duas chaves após sintonia própria. As
+mesmas 70 buscas do BRKGA de uma chave participam de ambos os contrastes.
+A análise de sensibilidade retira \texttt{comp15}, equivalente a
+\texttt{comp03} do treino após renomeação das salas \cite{decoster:22}.
+
+Na UFES, estão previstas 120 buscas para as seis reservadas, com dez sementes
+comuns ao ALNS e ao BRKGA de uma chave. O piloto adotou 480~s. A decisão
+sobre o limite comum da avaliação depende da análise de prazos maiores no
+treino e da confirmação dos perfis. Fixar essas escolhas antes de abrir as
+reservadas preserva a interpretação prospectiva.
+
+A unidade para inferência é a instância \cite{demsar:06}. As dez sementes
+medem a variação de cada método naquele semestre ou problema. Com cobertura
+integral, cada célula da matriz contém a média de dez custos factíveis.
+Na UFES aplicaremos o teste pareado de postos sinalizados de Wilcoxon quando
+cabível. No ITC aplicaremos Friedman e, nos dois contrastes pareados
+planejados, a correção de Holm, com nível de significância de 5\%
+\cite{derrac:11}. Apresentaremos também o sentido e a magnitude das diferenças
+por instância. Se alguma busca terminar sem grade no prazo ou faltar uma
+execução válida, a análise do problema será descritiva, com cobertura,
+dispersão e diferenças nos pares com duas grades. Esse tratamento evita
+atribuir custo institucional a uma grade que a coordenação não recebeu.

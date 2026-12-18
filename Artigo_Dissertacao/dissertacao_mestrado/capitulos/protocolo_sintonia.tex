@@ -1,22 +1,34 @@
-\section{Sintonia temporal e seleção das configurações UFES}
+\section{Como foram calibrados e selecionados os métodos}
 \label{sec:sintonia-vigente}
 \label{sec:sintonia-temporal-realizada}
 
-O irace compara configurações em corridas sucessivas e concentra avaliações
-nas candidatas mais promissoras~\cite{lopez-ibanez:16}. A unidade de comparação
-é uma execução em uma instância com uma semente de busca. O custo devolvido ao
-configurador é a menor FO factível encontrada até o limite de tempo. Uma
-execução que esgota o limite sem encontrar grade factível recebe custo
-$10^{12}$. Os seis pesos da FO institucional permanecem fixos. A penalidade
-interna do ALNS orienta a busca quando há aulas faltantes.
+Na montagem da grade, o peso de uma janela representa uma preferência
+do modelo. Já a probabilidade de escolher um reparo, a temperatura inicial
+e o tamanho de uma população controlam como o algoritmo usa seu tempo.
+É esse segundo conjunto de decisões que a sintonia examina. Fixamos os
+pesos de cada modelo e usamos o \textit{irace} para comparar configurações
+em corridas sucessivas~\cite{lopez-ibanez:16}. À medida que o configurador
+elimina candidatas, concentra as chamadas restantes nas que continuam na
+disputa.
 
-Após as corridas, as elites de cada método e uma referência são reavaliadas
-em blocos comuns de instância e semente. Dentro de cada bloco, as configurações
-são ordenadas pelo custo, com posto médio nos empates. Seleciona-se a configuração
-de menor média dos postos. Essa agregação dá o mesmo peso a cada instância,
-mesmo quando as FOs têm escalas diferentes.
+Cada chamada temporal corresponde a uma instância, uma configuração e uma
+semente. O configurador recebe a melhor FO factível até o prazo, ou
+$10^{12}$ se a busca termina sem uma grade para entregar. Esse valor
+permite ordenar as tentativas no treino. Na apresentação dos resultados,
+uma busca sem grade entra na cobertura e fica sem FO. No interior do ALNS
+há ainda uma terceira grandeza, a pontuação da Equação~\eqref{eq:score-alns},
+usada na escolha de movimentos.
 
-\subsection{ALNS reativo}
+As candidatas que chegam ao final das corridas são as \emph{elites}
+do configurador. Para compará-las em condições comuns, executamos cada
+uma, além de um perfil de referência, nos mesmos blocos de instância e
+semente. Em cada bloco ordenamos as configurações e atribuímos aos empates
+a média dos postos que ocupariam. A média desses postos evita que uma
+instância com custos altos determine sozinha a classificação do conjunto.
+A regra adicional de cobertura usada no ITC está na
+Seção~\ref{sec:sintonia-iccsa-itc}.
+
+\subsection{Origem da configuração histórica do ALNS na UFES}
 A sintonia de cinco dias na VIXNBK235659 ajustou onze parâmetros com orçamento
 de 180~s por execução. Participaram ALG\_20232, ALG\_20241, ALG\_20251,
 ALG\_20252, VIX\_20232 e VIX\_20241. As dez elites e a referência foram
@@ -48,7 +60,7 @@ Penalidade interna por aula faltante & 1.584,037399 \\\hline
 \fonte{Configuração selecionada \texttt{r02\_elite004}.}
 \end{table}
 
-\subsection{BRKGA com uma chave por aula}
+\subsection{Origem da configuração histórica do BRKGA na UFES}
 Na VIXNBK235659, o BRKGA foi sintonizado com 600~s por execução nas
 seis instâncias de treino do protocolo corrente. Duas corridas realizaram
 198 avaliações cada. A reavaliação das quatro elites e da referência em
@@ -60,15 +72,89 @@ candidatos. Essa configuração foi selecionada com 600~s por execução e
 avaliada na coleta das doze instâncias com 180~s totais por execução.
 A diferença entre os dois orçamentos limita a interpretação dos resultados.
 
-\subsection{Piloto ITC: seleção por média de razões}
+\subsection{Desenho do treino ITC para o ICCSA}
+\label{sec:sintonia-iccsa-itc}
+
+No ITC, duas medições do programa de referência na VIXNBK235659 indicaram
+78~s. Esse prazo vale para cada execução na sintonia, na reavaliação das
+elites no treino e na avaliação das reservadas. Enquanto \citeonline{bellio:16}
+ajustam parâmetros do recozimento por instância, aqui procuramos um perfil
+por método que funcione nas diferentes instâncias do treino. O piloto
+percorreu as 14 instâncias de treino, três perfis e duas sementes por método.
+Contamos quantas iterações ou decodificações cabiam no prazo. Uma população
+que consome quase todo o tempo para ser construída deixa pouca oportunidade
+para que o cruzamento explore as combinações entre os melhores indivíduos.
+No ALNS, o custo de uma iteração determina quantas vezes os operadores podem
+ter suas probabilidades atualizadas antes de terminar a busca.
+
+Por isso, o treino original usou os domínios da
+Tabela~\ref{tab:desenho-sintonia-itc}. Para cada método o irace recebeu até
+300 chamadas em cada uma de duas rodadas, com sementes independentes.
+A quantidade efetiva pode ser menor quando o saldo é insuficiente para
+comparar outra rodada de candidatas. As nove candidatas distintas de cada
+método, contando a referência, disputam a seleção em 14 instâncias e cinco
+novas sementes comuns, totalizando 70 blocos. No treino original, as sementes
+de seleção foram de 864001 a 864005. Cada candidata custa 1~h~31~min nominais
+e uma seleção com nove candidatas requer 13~h~39~min, além do tempo de
+preparação e conferência.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Desenho e chamadas efetivas das duas rodadas originais de
+sintonia no ITC, a 78~s por execução na VIX.}
+\label{tab:desenho-sintonia-itc}
+\begin{tabularx}{\linewidth}{@{}lXrr@{}}
+\hline
+Método & Domínio orientado pelo piloto & Rodada 1 & Rodada 2 \\ \hline
+ALNS & Nove parâmetros. Segmento de 60 a 140 iterações,
+horizonte fixo em 5.738. & 298 & 293 \\
+BRKGA, uma chave & Cinco parâmetros. População de 3 a 16,
+lista restrita de 2 a 8. & 300 & 299 \\
+BRKGA, duas chaves & Cinco parâmetros. População de 3 a 40,
+lista restrita de 2 a 8. & 291 & 295 \\ \hline
+\end{tabularx}
+\fonte{Piloto de vazão e registros das seis rodadas de
+sintonia ITC na VIX, revisões \texttt{2477d81} e \texttt{b61c3076}.}
+\end{table}
+
+Exigem-se simultaneamente o menor posto médio, sem empate na liderança,
+e uma grade factível nos 70 blocos. Essa regra preserva um requisito da
+coordenação que o posto médio, isoladamente, pode ocultar. A seleção do
+ALNS escolheu \texttt{r01\_elite004}. Esse perfil atualiza as probabilidades
+a cada 68 iterações com expoente 1,7116, penaliza cada aula pendente em
+2.173,5308 pontos na busca e resfria de 82,8764 até 0,258. A fração de
+remoção varia de 2\% a 5,95\%, com $\kappa=4{,}4062$, arrependimento de
+ordem 8 e ruído de 0,1361. A Seção~\ref{sec:resultados-selecao-itc}
+apresenta os custos e a cobertura nos 70 blocos.
+
+No BRKGA de uma chave, a primeira seleção
+terminou sem vencedora elegível. O diagnóstico de \texttt{comp05} motivou
+uma segunda sintonia de uma chave, aprovada no treino com lista de 3 a 8,
+duas rodadas de até 300 chamadas e cinco novas sementes na seleção. As
+elites e os resultados da primeira tentativa formam uma amostra separada.
+Para duas chaves permanece o intervalo de 2 a 8. A confirmação da seleção
+de duas chaves e a nova coleta de uma chave precedem a avaliação reservada.
+O esforço adicional de uma chave integra a interpretação do contraste
+entre as versões sintonizadas.
+
+Na UFES, o piloto de 480~s usou os perfis selecionados a 180~s para o ALNS
+e a 600~s para o BRKGA. Uma campanha independente de sintonia de 14 dias
+(revisão \texttt{1ebd5862}) registrou 5.275 avaliações e forneceu mais
+um perfil de cada método. A proposta é confrontar esses quatro perfis na
+mesma máquina, nas seis instâncias de treino e com dez sementes comuns.
+Essa comparação de treino e o estudo de prazos maiores antecedem a definição
+dos dois perfis e do limite comum para a avaliação reservada.
+
+\subsection{Antecedente histórico do ITC e seleção por média de razões}
 \label{sec:irace-itc}
-O piloto ITC preservado usou outro cenário: treino em comp01--comp07, validação em
-comp08--comp14, 360 iterações, teto de 120 segundos, inicial de construção 42
-e semente irace 1942. Foram 84 avaliações de sintonia. O adaptador R extrai
+Antes da campanha temporal houve um piloto do ALNS com 360 iterações e teto
+de 120~s. A divisão histórica reservou \texttt{comp01}--\texttt{comp07}
+para sintonia, \texttt{comp08}--\texttt{comp14} para reavaliação e as sete
+últimas para teste. A semente de construção foi 42 e a semente do irace, 1942.
+Foram 84 avaliações de sintonia. O adaptador R extrai
 uma elite com \texttt{getFinalElites}, usando \texttt{n=1}, e o procedimento de validação
 compara essa candidata com a referência nas sementes 31 e 47.
-Os perfis vigentes elevam o teto a 180 segundos para novas execuções; os
-resultados deste piloto conservam o protocolo de 120 segundos efetivamente usado.
+Os resultados abaixo conservam o orçamento e a partição desse piloto.
 
 São $7\times2=14$ pares de comparação e $14\times2=28$ execuções de validação.
 Para cada par, calculam-se as FOs da elite $e_{i,s}$ e da base $b_{i,s}$.
@@ -109,7 +195,7 @@ Parâmetro & Valor \\ \hline
 \fonte{Perfil opcional do piloto ITC.}
 \end{table}
 
-Permanecem fixos, entre outros, $f_{\min}=0{,}02$, $B=60$, os portfólios de
+Nesse cenário ficaram fixos $f_{\min}=0{,}02$, $B=60$, os portfólios de
 12 destrutivos e cinco reparos e a conferência completa a cada 25 iterações.
 O valor de $Q$ corresponde a uma razão média aproximadamente 11,37\% abaixo de
 um; não comprova redução agregada de 11,37\% na soma das FOs nem superioridade

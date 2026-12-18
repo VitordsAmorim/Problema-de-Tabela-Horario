@@ -1,17 +1,28 @@
 \chapter{Métodos de solução}
 \label{sec-proposta}
 
-O ALNS reativo é o método proposto; o BRKGA clássico constitui a comparação
-heurística. Cada método tem uma implementação específica para UFES e outra
-para ITC. Compartilham-se mecanismos sem regras do problema, como sorteio,
-resfriamento ou cruzamento. Domínios, movimentos e avaliação permanecem
-separados, conforme o Capítulo~\ref{sec-modelos}.
+Uma aula ocupa a sala de que outra turma precisa. O ALNS pode desfazer
+a alocação, liberar a sala e procurar novos horários para as aulas afetadas.
+O BRKGA enfrenta a mesma disputa ao construir sucessivas grades a partir
+de vetores numéricos. No primeiro método, a pergunta é qual parte da grade
+convém reabrir. No segundo, é quais decisões de construção vale a pena
+recombinar. Ambos respondem ao mesmo avaliador dentro de cada modelo
+(Capítulo~\ref{sec-modelos}).
+
+Apresentamos primeiro a preparação da grade inicial e o ciclo de remoção
+e reparo. A Seção~\ref{sec:reativa} detalha a regra proposta para aprender
+com as candidatas geradas, inclusive as rejeitadas. Em seguida, descrevemos
+o que muda nos operadores para a UFES e para o ITC. A partir da
+Seção~\ref{sec:brkga-comum}, acompanhamos um cromossomo até a grade,
+distinguindo as decisões da evolução das que o decodificador permite.
 
 \section{Visão geral e construção das iniciais}
 \label{sec:iniciais}
-O ALNS transforma uma grade já construída; o BRKGA transforma uma população
-de vetores em grades por decodificação. A Figura~\ref{fig:fluxos-metodos}
-mostra a diferença entre essas entradas.
+Antes de escolher uma vizinhança, o ALNS precisa de uma grade com todas as
+aulas alocadas. O BRKGA inicia com uma população de vetores e pode precisar
+avaliar vários deles para obter a primeira grade completa. A
+Figura~\ref{fig:fluxos-metodos} identifica o ponto em que cada método passa
+a ter uma solução disponível para entregar.
 
 \begin{figure}[htbp]
 \centering
@@ -79,15 +90,14 @@ F(s)=FO(s)+\lambda u(s),
 \end{equation}
 onde $u(s)$ é a quantidade de aulas faltantes. A FO é $FO_U$ ou $FO_I$, conforme
 o problema. A penalidade $\lambda$ orienta a busca e não redefine a FO publicada.
-Por exemplo, uma parcial com FO 20, uma aula faltante e $\lambda=1000$ recebe
-$F=1020$. Uma completa com FO 100 tem $F=100$; somente a completa pode ser a
-solução final. Se $\lambda$ fosse 10, a parcial teria pontuação 30, mas ainda
-não seria factível nem substituiria a incumbente completa.
-
-A Figura~\ref{fig:movimento-alns} ilustra essa distinção em uma grade com
-quatro aulas de um mesmo professor. A remoção de B, C e D elimina duas janelas,
-mas deixa três aulas pendentes. A reinserção em horários consecutivos recupera
-a factibilidade e elimina o isolamento curricular da aula A.
+Na Figura~\ref{fig:movimento-alns}, quatro aulas partilham professor,
+sala e currículo. A grade corrente tem duas janelas de 50 pontos e um
+isolamento de 100. Retirar B, C e D elimina as janelas e mantém A isolada.
+O custo das aulas presentes cai de 200 para 100, embora faltem três aulas.
+Com $\lambda=1.000$, a pontuação intermediária é $100+3\times 1.000=3.100$.
+Reinserir as três aulas logo após A restabelece a factibilidade e elimina
+as duas penalidades. O laço compara a candidata reparada à grade corrente.
+O estado imediatamente após a remoção esclarece como se calcula $F$.
 
 \begin{figure}[htbp]
 \centering
@@ -102,10 +112,14 @@ A Tabela~\ref{tab:comparacao-kiefer-ufes} alinha as decisões tomadas desde a
 inicialização até a devolução da grade. Os dois laços escolhem um destrutivo
 e um reparo a cada iteração e usam recozimento simulado para aceitar algumas
 pioras. A diferença no seletor aparece quando a candidata já foi avaliada.
-Em \citeonline{kiefer:17}, uma nova melhor solução é um dos eventos que dão
-pontos aos operadores. Na UFES, cada operador escolhido recebe o custo
-penalizado da candidata produzida pelo par. Mesmo uma candidata rejeitada
-contribui com esse custo para a média do segmento. A
+Em \citeonline{kiefer:17}, a cada 100 iterações o novo peso combina
+84\% do peso anterior e 16\% da recompensa média por uso. Uma nova melhor
+solução recebe 30 pontos. Entre as demais soluções inéditas aceitas, a
+recompensa é 15 se melhoram a corrente e 18 se a pioram. Para os reparos,
+os autores ainda corrigem a recompensa pela razão entre os tempos médios
+do reparo de referência e do reparo selecionado. No ALNS desta pesquisa,
+cada um dos dois operadores escolhidos registra o custo da candidata.
+Ao final do bloco, uma candidata rejeitada também participa dessa média. A
 Seção~\ref{sec:reativa} apresenta o cálculo das probabilidades.
 
 \begin{table}[htbp]
@@ -136,22 +150,22 @@ Se $\Delta=10$ e $T=20$, a probabilidade é aproximadamente 0,6065;
 com $T=2$, cai para 0,0067. A redução da temperatura torna a busca menos
 tolerante a pioras da mesma magnitude.
 
-No piloto histórico do ALNS para o ITC (Seção~\ref{sec:irace-itc}), a temperatura
-inicial dependia do custo da grade construída, segundo a expressão
-$T_0=X\max(F(s_0),10^{-9})/\ln 2$.
-Assim, uma piora de $XF(s_0)$ tem probabilidade inicial de aceitação 0,5,
-quando $F(s_0)>0$. Para horizonte $I$ e razão $\rho_T\in(0,1)$,
-$\beta=\rho_T^{1/I}$ e $T_{\min}=\rho_TT_0$;
-o resfriamento aplica $T\leftarrow\max(T_{\min},\beta T)$.
-A razão térmica $\rho_T$ não é a probabilidade de herança do BRKGA.
+Nos protocolos temporais da UFES e do ITC definem-se temperaturas
+absolutas $T_0$ e $T_{\min}$. A taxa geométrica
+$\beta=(T_{\min}/T_0)^{1/H}$ leva a temperatura ao piso em $H$ iterações.
+Daí em diante, a busca continua com $T_{\min}$ enquanto houver tempo. O
+horizonte térmico e o prazo respondem a decisões distintas. Ajustar $H$
+altera a tolerância a pioras em cada passo, mesmo com o mesmo número de
+segundos disponíveis. Por isso, a calibração considera quantas iterações
+a máquina executa nas instâncias de treino (Seção~\ref{sec:sintonia-vigente}).
 
-No diagnóstico temporal ITC e na sintonia temporal UFES, definem-se temperaturas absolutas
-$T_0$ e $T_{\min}$, e deriva-se $\beta=(T_{\min}/T_0)^{1/H}$.
-No diagnóstico ITC, os valores de base foram $T_0=50$, $T_{\min}=0{,}05$ e
-$H=740$ iterações. Na sintonia UFES, o piloto na máquina de execução fornece
-$H$. Após esse horizonte, a temperatura permanece no piso até o fim do orçamento.
-Não há escolha de modo térmico nem razão relativa adicional no espaço
-de onze parâmetros. O custo publicado é o da melhor grade factível no prazo.
+O piloto histórico do ITC (Seção~\ref{sec:irace-itc}) permite interpretar
+uma escolha anterior. A temperatura inicial era
+$T_0=X\max(F(s_0),10^{-9})/\ln 2$. Para $F(s_0)>0$ acima do piso numérico,
+uma piora de $XF(s_0)$ tinha probabilidade inicial de aceitação 0,5.
+Com horizonte $I$ e razão $\rho_T\in(0,1)$, a taxa era
+$\beta=\rho_T^{1/I}$ e o piso era $\rho_TT_0$. Logo, a mesma fração $X$
+produzia temperaturas absolutas distintas conforme a inicial.
 
 \subsection{Adaptação das probabilidades dos operadores}
 \label{sec:reativa}
@@ -187,19 +201,54 @@ Se nenhum operador tiver observação, conserva-se a distribuição anterior.
 Contagens e somas do segmento são reiniciadas após a atualização. Estatísticas
 acumuladas da execução são apenas descritivas.
 
-Um exemplo deixa claro onde há uma \emph{média de médias}: se os operadores
-A e B têm médias 100 e 200, um operador C não utilizado recebe 150, mesmo que
+Suponha que os operadores A e B tenham médias 100 e 200. Um terceiro
+operador C, sem uso no bloco, recebe a média 150, mesmo que
 A tenha dez observações e B apenas uma. Com $\delta=1$, as probabilidades
 ficam aproximadamente 0,4615, 0,2308 e 0,3077. A imputação dá peso igual às
 médias dos operadores observados; não equivale à média das onze observações.
 Esse cálculo adapta operadores durante uma execução e não escolhe a
 configuração final do irace.
 
-O destrutivo e o reparo recebem a mesma pontuação da candidata. Portanto,
-suas probabilidades não isolam a contribuição causal de cada operador.
-A configuração UFES selecionada atualiza a distribuição ao completar
-cada segmento de 93 iterações. Se o tempo se esgota no meio de um segmento,
-a busca entrega a incumbente factível existente naquele instante.
+A Figura~\ref{fig:delta-seletor} mostra o efeito de $\delta$ mantendo as
+médias fixas. Considere dois reparos que produziram, uma vez cada,
+candidatas rejeitadas de 120 e 180 pontos. O sorteio seguinte com
+$\delta=2$ atribui ao primeiro reparo uma probabilidade
+$(180/120)^2=2{,}25$ vezes maior, ou aproximadamente 69,2\% contra 30,8\%.
+A informação sobre essas diferenças permanece disponível mesmo que a busca
+tenha conservado a mesma grade corrente após as duas tentativas.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.13cm,y=3.7cm,font=\small]
+  \foreach \y/\pct in {0/0,0.25/25,0.5/50,0.75/75,1/100}{
+    \draw[black!22] (0,\y) -- (6,\y);
+    \node[left] at (0,\y) {\pct};
+  }
+  \draw[->] (0,0) -- (6.35,0);
+  \draw[->] (0,0) -- (0,1.07);
+  \foreach \x in {0,...,6}{
+    \draw (\x,0) -- (\x,-0.018) node[below]{\x};
+  }
+  \node[rotate=90] at (-0.95,0.5) {Probabilidade (\%)};
+  \node[below] at (3,-0.13) {Expoente da seleção reativa ($\delta$)};
+  \draw[thick,domain=0:6,samples=40] plot (\x,{1/(1+(2/3)^\x)});
+  \draw[thick,dashed,domain=0:6,samples=40] plot (\x,{1-1/(1+(2/3)^\x)});
+  \fill (2,{9/13}) circle (1.8pt);
+  \fill (2,{4/13}) circle (1.8pt);
+  \node[right] at (6,0.92) {$M_1=120$};
+  \node[right] at (6,0.08) {$M_2=180$};
+\end{tikzpicture}
+\caption{Probabilidade de escolher cada reparo em um grupo ilustrativo de
+dois operadores. Os pontos marcam $\delta=2$.}
+\label{fig:delta-seletor}
+\fonte{Elaboração própria a partir da regra de seleção, com médias hipotéticas.}
+\end{figure}
+
+Em uma execução real, cada reparo trabalha sobre as aulas retiradas por um
+destrutivo e o par recebe a mesma pontuação. As probabilidades registram o
+custo das candidatas geradas naquela fase da trajetória. Para identificar o
+efeito individual de uma regra de seleção seria preciso compará-la com outra
+mantendo fixos os operadores e as demais condições da busca.
 
 \section{ALNS para a UFES}
 \label{sec:alns-ufes}
@@ -364,38 +413,44 @@ A FO avaliada continua sendo a oficial, sem ruído.
 O custo interno para parciais acrescenta $\lambda u(s)$ e a aceitação usa
 esse custo. A verificação completa ocorre periodicamente, com intervalo
 de referência de 25 iterações, e antes da publicação da solução final.
-O perfil corrente encerra por tempo, com 180 segundos por execução.
-O cronograma geométrico parte de temperaturas absolutas ($T_0=50$, $T_{\min}=0{,}05$
-no perfil-base). O horizonte inicial de 740 iterações determina a chegada ao piso
-térmico. A busca continua nesse piso até o prazo. Esses valores são de partida.
+No diagnóstico de 180~s, o perfil de partida usou $T_0=50$,
+$T_{\min}=0{,}05$ e $H=740$. Na campanha ICCSA, a calibração de vazão no
+treino definiu $H=5.738$ para o prazo de 78~s. A duração em segundos e a
+procedência das temperaturas acompanham cada resultado experimental.
 
 \section{Motor clássico do BRKGA}
 \label{sec:brkga-comum}
 O \textit{Biased Random-Key Genetic Algorithm} representa cada indivíduo
 por chaves reais e usa um decodificador para convertê-las em solução
-\cite{goncalves:11}. O motor implementado tem uma população, elitismo,
-cruzamento uniforme enviesado e mutantes. Não incorpora busca local,
-operadores ALNS ou reparos estocásticos após a decodificação.
+\cite{goncalves:11}. O motor mantém uma população, conserva
+a elite e produz novos indivíduos por cruzamento uniforme enviesado e
+introdução de mutantes. Em aplicações de BRKGA, é comum acrescentar busca
+local~\cite{londe:25}. No CB-CTT, \citeonline{sena:22} combinam chaves
+aleatórias, saturação e recozimento. Aqui avaliamos o motor clássico.
+Toda grade provém das escolhas permitidas pelo decodificador.
 
-Na sintonia temporal UFES preservada, utilizou-se a integração híbrida com a
-API C++ no motor evolutivo e decodificador Python. O motor Python permanece
-como implementação de referência e origem dos estudos históricos.
-A seleção explícita do motor, sua compilação e sua identidade por hash
-integram o protocolo: não se retoma uma campanha de um motor com o outro,
-nem se pressupõe a mesma sequência de sorteios ou trajetória para igual semente.
+Na campanha ICCSA dos dois problemas e na sintonia temporal UFES preservada,
+a \texttt{brkgaAPI} adaptada de \citeonline{toso:15} conduz a evolução em
+C++. O decodificador em Python faz as inserções e o avaliador confere a
+grade. O projeto também conserva um motor em Python. Registramos a versão
+do motor e a identificação da biblioteca compilada para reproduzir os lotes.
 
 \subsection{Do dado de entrada ao cromossomo}
 O leitor produz os objetos do problema e a lista estável de $N$ aulas.
-Ele não converte capacidades ou horários em números do cromossomo.
-Nas representações correntes da UFES e do ITC, o motor gera $N$ chaves em $[0,1)$:
+Na comparação principal dos dois problemas, o motor gera uma chave em
+$[0,1)$ para cada uma das $N$ aulas, formando o vetor
 \begin{equation}
 \label{eq:cromossomo}
 \boldsymbol{x}=(x_1,\ldots,x_N).
 \end{equation}
 A chave $x_i$ participa do desempate da prioridade da aula $i$ e escolhe a
-posição na lista restrita de candidatos (RCL). Na codificação histórica de
-duas chaves, cada aula possuía uma chave de prioridade $o_i$ e outra de
-escolha $q_i$. Para a representação corrente, $q_i=o_i=x_i$.
+posição na lista restrita de candidatos (RCL, do inglês
+\textit{restricted candidate list}). Escrevemos $o_i$ para a prioridade e
+$q_i$ para a escolha na lista. Na representação de uma chave,
+$q_i=o_i=x_i$. Na comparação secundária do ITC, há duas chaves por aula.
+O vetor de tamanho $2N$ traz primeiro as $N$ prioridades e depois as $N$
+escolhas. Isso permite alterar a opção tomada numa lista sem alterar o
+desempate da prioridade daquela aula.
 A Figura~\ref{fig:genes} ilustra os dois esquemas.
 
 \begin{figure}[htbp]
@@ -478,7 +533,9 @@ $f_m=0{,}1$ e $\rho_e=0{,}7$ são pontos iniciais, não parâmetros sintonizados
 \subsection{Domínio e ordem de atendimento}
 As aulas são ordenadas por identificador para definir os índices dos genes.
 O domínio estático reúne triplas (período, recurso, professor) aprovadas pelas
-regras duras locais. A referência de fixas fornece os professores preservados;
+regras duras locais. No GRASP de \citeonline{kampkemuller:22}, a posição
+na lista restrita é sorteada durante a construção. Neste decodificador
+ela é determinada pela chave armazenada no cromossomo. A referência de fixas fornece os professores preservados;
 sua grade não é injetada na população. A representação atribui o mesmo número de genes às aulas fixas e às demais.
 Uma chave pode não influenciar a decisão quando a fixação determina a única opção.
 
@@ -527,11 +584,11 @@ refiltragem faz
 verificações de ocupação por decodificação, onde $\bar D$ é o número médio de
 triplas do domínio estático.
 
-Como a ocupação da grade só cresce durante a decodificação, uma filtragem
-incremental, que revisasse apenas as triplas que usam as chaves de ocupação da
-última inserção, produziria a mesma grade com $O(N\bar D\,\bar k)$ verificações,
-em que $\bar k$ é o número médio de chaves de ocupação por tripla. Essa
-alternativa não está implementada na versão avaliada.
+O limite da Equação~\eqref{eq:custo-refiltragem} mede verificações
+de ocupação. O tempo de parede inclui ainda a avaliação dos candidatos e
+a certificação da grade. Como o ALNS começa com as aulas já alocadas,
+esse custo de construir novamente a grade a cada indivíduo é uma diferença
+importante para a leitura das trajetórias sob prazo comum.
 
 \section{BRKGA para o ITC-2007}
 \label{sec:brkga-itc}
@@ -539,7 +596,7 @@ alternativa não está implementada na versão avaliada.
 Os identificadores das aulas são pares (código da disciplina, índice da aula).
 Para cada aula pendente $i$, conta-se o número $d_i$ de pares período--sala
 livres que respeitam as indisponibilidades e os conflitos de professor e
-currículo. A próxima aula minimiza $(d_i,x_i,\mathrm{id}_i)$.
+currículo. A próxima aula minimiza $(d_i,o_i,\mathrm{id}_i)$.
 Assim, duas salas admissíveis em um mesmo período contam como duas posições.
 O motor evolutivo da API C++ envia o cromossomo ao decodificador Python,
 que monta a grade e devolve a avaliação UD2.
@@ -548,15 +605,24 @@ que monta a grade e devolve a avaliação UD2.
 Para a aula selecionada, enumeram-se salas
 livres nos períodos admissíveis. Cada opção recebe o delta da FO oficial.
 A RCL seleciona as menores opções, com desempate determinístico pela alocação,
-e a chave compartilhada da aula define a posição. O professor não é uma variável desse
-processo: ele pertence à disciplina e já participa do filtro de conflitos.
+e $q_i$ determina a posição na lista. No experimento de duas chaves, a
+primeira chave $o_i$ resolveu o desempate anterior e a segunda $q_i$ pode
+escolher qualquer uma das posições disponíveis. O professor pertence à
+disciplina e já participa do filtro de conflitos.
 
 Uma sala de 30 lugares pode continuar na RCL para uma aula de 40 alunos,
 acrescentando 10 ao componente de capacidade. Em contrapartida, usar uma sala
 grande em outro dia pode reduzir o déficit de dias, mas criar um isolamento
 curricular. O delta permite comparar conjuntamente essas quatro parcelas.
 
-Aula sem opção permanece faltante. A grade completa ou parcial é avaliada
+Aula sem opção permanece faltante. Como o decodificador apenas acrescenta
+alocações, uma sala ocupada ou um período perdido por uma disciplina em
+conflito fica indisponível até o fim daquele cromossomo. Mesmo uma alocação
+legal de baixo custo pode, portanto, inviabilizar a conclusão. Avaliar outro
+indivíduo ajuda somente se suas chaves permitirem uma sequência de escolhas
+que preserve a possibilidade de completar a grade.
+
+A grade completa ou parcial é avaliada
 pelo avaliador ITC, com faltantes e excessos separados das demais violações.
 O motor é o mesmo do BRKGA UFES; toda a interpretação das chaves e da FO é
 específica do ITC. Não há referência de fixações nem restrições institucionais
@@ -574,14 +640,24 @@ ALNS UFES & \path{timetable/solver/alns/ufes/} \\
 ALNS ITC & \path{timetable/solver/alns/itc2007/} \\
 Mecanismos ALNS & \path{timetable/solver/alns/mecanismos.py} e
 \path{timetable/solver/alns/selecao/} \\
-Motor BRKGA & \path{timetable/solver/brkga/motor.py} \\
+Motor BRKGA & \path{timetable/solver/brkga/hibrido.py} e
+\path{timetable/solver/brkga/native/} (API C++), além do motor Python
+em \path{timetable/solver/brkga/motor.py} \\
 BRKGA UFES & \path{timetable/solver/brkga/ufes.py} \\
 BRKGA ITC & \path{timetable/solver/brkga/itc2007.py} \\ \hline
 \end{tabularx}
 \fonte{Organização do código do projeto.}
 \end{table}
 
-Experimentos registram semente de construção, semente de busca, revisão Git,
+Nos dois modelos, o módulo \path{selecao_reativa.py} efetua os sorteios e
+fecha os blocos do seletor. A rotina \path{aceitar_candidata} em
+\path{mecanismos.py} aplica o critério térmico. O arquivo \path{algoritmo.py}
+de cada modelo calcula a pontuação com as aulas pendentes e preserva a
+incumbente factível. Esses pontos correspondem, respectivamente, à escolha
+do par, à aceitação da corrente e à guarda da solução na
+Tabela~\ref{tab:comparacao-kiefer-ufes}.
+
+Os experimentos registram semente de construção, semente de busca, revisão Git,
 parâmetros efetivos, dependências, hashes, orçamento realizado e melhor grade
 certificada. Uma interrupção não equivale a completar o orçamento e não
 implementa retomada exata de temperatura, população ou gerador aleatório.
@@ -593,3 +669,8 @@ e gaps por CPLEX, HiGHS ou GLPK. Essa referência exata usa o mesmo modelo entre
 solvers e passa pelo avaliador canônico. Limites de tempo ou licença não
 demonstram inviabilidade. O MILP serve de referência de qualidade e certificado;
 os experimentos heurísticos aqui descritos comparam ALNS e BRKGA.
+
+O Capítulo~\ref{sec-avaliacao} define como medir a frequência de entrega,
+o custo das grades e sua evolução dentro do prazo. Essas medidas permitem
+acompanhar, no Capítulo~\ref{cap:resultados}, tanto a dificuldade do BRKGA
+em concluir certas grades quanto o ganho do ALNS sobre sua inicial.

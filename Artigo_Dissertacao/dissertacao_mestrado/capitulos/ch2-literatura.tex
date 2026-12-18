@@ -1,13 +1,15 @@
 \chapter{Revisão da Literatura}
 \label{sec-literatura}
 
-Este capítulo organiza a literatura em torno das decisões que sustentam a
-pesquisa: definição do problema, construção de uma grade, exploração de
-vizinhanças, adaptação dos operadores e avaliação experimental. A revisão é
-narrativa e orientada a essas questões; não constitui uma revisão sistemática
-com busca exaustiva de toda a produção da área. São articuladas as referências
-de formulação e de métodos, os antecedentes da UFES e as implicações de seus
-desenhos experimentais para este estudo.
+Uma formulação pode permitir que uma aula ocupe uma sala menor que a turma.
+Outra pode exigir que a sala comporte todos os estudantes. Antes de comparar
+duas buscas, é preciso saber quais grades cada estudo considera utilizáveis.
+Partimos dessa questão para organizar a revisão narrativa. Primeiro examinamos
+como a literatura representa os conflitos entre aulas e constrói uma grade.
+Em seguida, discutimos duas formas de rever as decisões da construção. O ALNS
+escolhe quais aulas remover e como reinseri-las. O BRKGA modifica as chaves
+que orientam a construção de uma nova grade. Ao final, relacionamos essas
+diferenças às escolhas de referência, de prazo e de unidade de comparação.
 
 \section{Formulações, dados e comparabilidade}
 \label{sec:literatura-formulacoes}
@@ -20,15 +22,14 @@ torna intercambiáveis duas formulações: alterar uma restrição dura muda o
 conjunto de grades admissíveis, enquanto alterar uma penalidade pode modificar
 a ordem de preferência entre grades.
 
-\citeonline{bonutti:12} propõem formulações e infraestrutura de comparação
-para o problema baseado em currículos, incluindo entradas, validadores e
-soluções de referência. \citeonline{bettinelli:15} revisam modelos,
-limitantes e métodos exatos e heurísticos para CB-CTT. Em conjunto, esses
-trabalhos mostram a utilidade de um benchmark precisamente definido:
-resultados acumulados podem servir de referência quando dados, restrições
-e objetivo permanecem identificáveis. O benchmark oferece uma base comum
-de comparação, sem assegurar que todas as regras de uma instituição estejam
-representadas nele.
+\citeonline{bonutti:12} reúnem formulações, instâncias e validadores para
+horários baseados em currículos. Duas equipes podem, assim, avaliar a mesma
+grade pelas mesmas regras, independentemente de como a construíram.
+\citeonline{bettinelli:15} mostram como métodos exatos e heurísticos
+contribuem para a comparação. Uma heurística fornece um custo atingível
+ao entregar uma grade. Um limite inferior indica até onde esse custo ainda
+poderia cair. A coincidência entre os dois valores certifica a otimalidade
+para aquela instância e formulação.
 
 A revisão de \citeonline{ceschia:23} compara formulações educacionais,
 conjuntos de dados e resultados, considerando limites, tempos e condições
@@ -58,6 +59,16 @@ que compartilham um currículo têm de ocorrer em períodos distintos, inclusive
 quando o vínculo é optativo. Apenas os vínculos obrigatórios delimitam os
 turnos admissíveis. Assim, a lista de vínculos já determina quais aulas
 precisam de horários distintos antes que se conheçam as matrículas.
+
+Há ainda a questão de saber se os critérios representam bem o cotidiano do
+curso. Na Universidade da Cidade do Cabo, \citeonline{thompson:23} avaliaram
+as soluções em relação ao horário manual e consultaram os responsáveis pelo
+curso. As duas avaliações fornecem informações de natureza diferente. Contar
+salas e períodos vagos permite conferir uma diferença de custo. Ouvir quem
+vai adotar a grade permite descobrir, por exemplo, se uma troca de sala
+aceitável pelo modelo é conveniente na prática. Nesta pesquisa, a
+reconstrução das grades dos dois campi da UFES permite fazer a primeira
+comparação. A segunda exige a participação dos responsáveis.
 
 \section{Construção e antecedentes do problema UFES}
 \label{sec:literatura-ufes}
@@ -105,14 +116,15 @@ obtêm uma grade parcial por fluxo máximo, completam-na por construção
 GRASP e aplicam busca local. Em ambos os casos, interpretar a qualidade
 da inicial exige observar a grade antes do refinamento.
 
-O antecedente mais próximo é \citeonline{lima:24}, que aplica ALNS aos cursos
-de Computação da UFES. O trabalho utiliza dois destrutivos e dois reparos,
-com remoção de 15\% das aulas, e relata cinco execuções de 180 segundos por
-instância em quatro casos reais e uma Toy. Ele estabelece a pertinência da
-estrutura de destruição e reparo para essa aplicação. Os números publicados
-pertencem, contudo, à formulação, aos dados e à implementação daquele estudo;
-seu uso como antecedente não autoriza uma comparação direta de desempenho
-com entradas ou avaliações modificadas.
+O antecedente mais próximo é o estudo de \citeonline{lima:24} sobre os
+cursos de Computação da UFES. Os autores compararam o ALNS a uma heurística
+construtiva e às grades manuais em quatro instâncias reais e uma didática
+(Toy). Usaram dois operadores de remoção e dois de reparo, retirando
+15\% das aulas, com cinco buscas de 180~s por instância. Nesta dissertação,
+o BRKGA acrescenta uma comparação com um método que constrói grades a partir
+de uma população. Preservamos como questão comum aos dois estudos a melhoria
+em relação a uma grade institucional. Para quantificá-la nos dados atuais,
+reavaliamos a referência e as novas grades segundo a mesma formulação UFES.
 
 Uma questão adicional é saber qual método de melhoria convém à grade obtida.
 No CB-CTT, \citeonline{rosarivera:21} combinam classificação e regressão
@@ -135,11 +147,15 @@ decisões interdependentes em uma única candidata. A amplitude do movimento
 não garante, por si, melhor exploração: a capacidade e o custo do reparo
 determinam quais combinações podem ser efetivamente reconstruídas.
 
-\citeonline{muller:09} apresenta um método híbrido para ITC-2007,
-combinando procedimentos de busca. Esse antecedente evidencia que uma
-referência forte em tabela-horário pode resultar da organização de mecanismos
-complementares. A expressão ALNS, portanto, identifica uma estrutura de
-busca, e não uma garantia de vantagem sobre métodos de outra família.
+\citeonline{muller:09} combina a obtenção de uma solução completa com sua
+melhoria por busca local no ITC-2007. Uma questão que surge ao desenhar esse
+refinamento é como escolher entre vizinhanças. No CB-CTT, \citeonline{lu:11}
+examinam quatro delas por três critérios, a proporção de vizinhos que melhoram
+a solução, o tamanho da melhoria e o número de passos de busca. Um movimento
+que reduz pouco o custo em muitas oportunidades pode ter utilidade diferente
+de outro que raramente melhora, mas desfaz uma combinação de decisões cara.
+Nosso piloto temporal retoma a distinção entre frequência e magnitude,
+agora para interpretar o ganho de prolongar a execução de cada método.
 
 \citeonline{ropke:06} introduzem um ALNS com múltiplas heurísticas de
 remoção e inserção em um problema de coleta e entrega. A revisão de
@@ -187,12 +203,13 @@ outro objeto. Cada segmento atualiza duas distribuições, uma para escolher
 o destrutivo e outra para escolher o reparo.
 
 No ALNS de \citeonline{ropke:06}, a atualização utiliza pontuações
-associadas a acontecimentos da busca. Nesta implementação, o sinal é a média
-do custo penalizado das candidatas no segmento, inclusive das rejeitadas.
-O histórico do segmento é reiniciado após a atualização; estatísticas
-acumuladas servem à análise. Recompensa por evento e média de custo não
-são medidas equivalentes, de modo que seus parâmetros e interpretações
-não devem ser intercambiados.
+associadas a acontecimentos da busca. A regra que adaptamos de
+\citeonline{souza:25} permite usar outra informação. Para cada operador,
+calculamos o custo penalizado médio das candidatas geradas no bloco,
+inclusive das rejeitadas. Um reparo que deixa poucas aulas pendentes
+pode receber mais crédito que outro que frequentemente deixa muitas, mesmo
+se nenhum dos dois produzir a grade escolhida pela busca. A média é
+reiniciada a cada atualização para refletir o bloco mais recente.
 
 O momento de atribuir crédito também muda o que se aprende sobre um operador.
 Em cinco problemas de roteamento, \citeonline{johnn:24} estudam a escolha
@@ -218,12 +235,12 @@ leituras distintas. Nela, o ALNS teve menor penalidade média
 ($26{,}2$ ante $27{,}2$), mas a LNS obteve a melhor grade entre as dez
 tentativas (penalidade $19$ ante $21$).
 
-A LNS já começa com informação das execuções
-anteriores e dispensa o custo de atualização durante a busca. Os autores
-também alteraram o limiar de reaquecimento de 60\,000 para 80\,000 iterações
-sem melhoria. Assim, a diferença observada caracteriza as duas configurações
-do estudo. Dela não se pode estimar o efeito isolado de substituir a
-adaptação por um sorteio uniforme.
+A LNS já começa com informação das execuções anteriores e dispensa o custo
+de atualização durante a busca. Os autores também alteraram o limiar de
+reaquecimento de 60\,000 para 80\,000 iterações sem melhoria. A diferença
+observada entre os dois resultados inclui essas escolhas. Isolar o efeito
+do seletor exigiria manter também o reaquecimento e a informação inicial
+sob controle.
 
 Na Tabela~9 de \citeonline{fan:26}, um dos controles sorteia uniformemente
 entre doze pares de destruição e reparo em um problema de roteamento com
@@ -265,7 +282,7 @@ factíveis, a FO total e o número de períodos vagos permitem verificar se um
 ganho no componente-alvo também melhora a grade como um todo. O estudo de
 pares fixos examina o desempenho de combinações específicas de destruição e reparo.
 
-\section{BRKGA: motor, representação e decodificação}
+\section{Representação e decodificação no BRKGA}
 \label{sec:literatura-brkga}
 
 \citeonline{goncalves:11} descrevem o BRKGA como uma estrutura genética de
@@ -298,10 +315,16 @@ a ordem relativa desempata qual aula atender. Para a aula escolhida, a
 faixa da chave determina a posição na lista de inserções. Variações que
 preservam todos esses desempates e posições produzem a mesma grade.
 
-Na representação adotada para a UFES, uma chave por aula governa tanto o
-desempate na prioridade como a posição na lista de alocações. A alteração
-de uma chave pode afetar as duas decisões. O motor evolutivo é o BRKGA
-clássico, sem busca local.
+Quando a mesma chave governa as duas decisões, alterar a posição de uma aula
+na ordem de construção pode mudar também o período que ela recebe. Uma segunda
+chave permite modificar a escolha da inserção sem mexer no desempate daquela
+aula. Essa liberdade só alcança as posições que o decodificador admite em sua
+lista de candidatos. Se todas as sequências admitidas esgotam as opções de
+uma aula posterior, ampliar a população apenas multiplica tentativas sujeitas
+ao mesmo bloqueio. O Capítulo~\ref{cap:resultados} examina esse mecanismo
+em uma instância de cada problema. O estudo distingue a comparação de
+representações sob parâmetros fixos da comparação entre versões que receberam
+sintonia própria.
 
 \section{Modelos exatos e interpretação dos certificados}
 \label{sec:literatura-exatos}
@@ -325,12 +348,16 @@ em comum, ainda é preciso atribuir a cada uma professor e recurso elegíveis
 sem disputa entre elas. Na formulação do Capítulo~\ref{sec-modelos}, cada
 alocação especifica conjuntamente período, recurso e professor.
 
-Um limite inferior delimita o custo ótimo por baixo; uma solução factível
-fornece um limite superior. Para usar ambos no mesmo gap, devem representar
-a mesma instância, restrições, pesos e fixações. Em particular, um limite
-ITC não limita automaticamente o ótimo UFES, e a FO de uma grade Manual
-reconstruída não é um limite inferior. Ela é uma solução de referência
-no modelo, cuja interpretação depende das simplificações da reconstrução.
+Na aplicação desses resultados, convém registrar a origem de cada referência.
+Para o ITC, utilizamos os custos tabulados por \citeonline{ceschia:23}
+e, em \texttt{comp05} e \texttt{comp12}, os valores da consulta ao catálogo
+UD2 do \citeonline{opthub:26}. Onde os limites publicados ainda diferem, a
+distância até o melhor custo conhecido indica quanto faltou para igualar uma
+grade de referência. Na UFES, um certificado de ótimo permite medir a
+distância até o menor custo possível para a instância, os pesos e as
+fixações declarados. Já o custo de uma grade institucional reconstruída
+resume a organização das aulas do semestre sob as hipóteses usadas na
+reconstrução. Superá-la em custo e atingir um ótimo são resultados distintos.
 
 O MILP UFES desta dissertação usa uma formulação comum aos solvers CPLEX,
 HiGHS e GLPK. Sua função é apoiar a verificação e produzir certificados
@@ -346,6 +373,13 @@ do modelo, além da validade matemática de seu certificado.
 \section{Configuração automática e validade das comparações}
 \label{sec:literatura-validade}
 
+\citeonline{bellio:16} estudam como relacionar características das instâncias
+de CB-CTT aos parâmetros do recozimento simulado. Com a relação aprendida,
+podem escolher parâmetros para uma nova instância a partir de suas
+características. Aqui a pergunta é se um perfil escolhido em um conjunto
+de treino serve às instâncias reservadas daquele problema. Procuramos,
+portanto, uma configuração por versão do método e por problema.
+
 \citeonline{lopez-ibanez:16} apresentam irace, que utiliza corridas iteradas
 para selecionar configurações sobre casos de treino. No CB-CTT,
 \citeonline{feutrier:25} permitem ao irace escolher componentes de uma
@@ -354,8 +388,16 @@ o \textit{simulated annealing} e parte das vizinhanças do algoritmo de
 partida. Essa escolha ocorre no treino. A seleção reativa UFES, por sua
 vez, redistribui o uso dos operadores disponíveis durante uma execução.
 O orçamento temporal integra o protocolo de sintonia. Uma configuração
-selecionada sob um limite pode se comportar de maneira diferente sob outro
-limite, pois o número de decisões de busca realizadas também muda.
+selecionada sob um limite pode se comportar de maneira diferente sob outro,
+pois o número de decisões de busca realizadas também muda.
+
+\citeonline{lopez:14} avaliam os algoritmos pelo conjunto de combinações
+de qualidade e tempo atingidas ao longo da execução. Essa perspectiva dá
+uma interpretação operacional aos marcos do piloto UFES. A coordenação que
+pode aguardar até 480~s quer saber tanto que grade teria aos 180~s quanto
+o que ganha nos minutos seguintes. Observamos a melhor grade factível
+disponível em cada marco da mesma busca. A comparação por semente conserva
+inclusive as trajetórias cujo custo ficou constante.
 
 \citeonline{cawley:10} analisam o sobreajuste ao critério de seleção e o
 viés na avaliação posterior, em aprendizagem de máquina. A aplicação desse
@@ -375,6 +417,11 @@ comparações entre problemas. Testes por semente podem caracterizar uma
 instância fixa; não transformam dezenas de repetições em dezenas de
 instituições independentes. Poucos blocos limitam a resolução dos testes,
 e ausência de significância não comprova equivalência.
+\citeonline{derrac:11} discutem a correção de comparações múltiplas em
+estudos de algoritmos evolucionários. Esse cuidado é pertinente no ITC,
+onde o BRKGA de uma chave participa de dois contrastes planejados, um
+com o ALNS e outro com o BRKGA de duas chaves. No protocolo com cobertura
+completa, o ajuste de Holm trata as duas comparações como uma família.
 
 Além dos testes, interessam a magnitude das diferenças, a dispersão e a
 factibilidade. Médias condicionadas às execuções factíveis precisam ser
@@ -399,7 +446,7 @@ literatura às escolhas metodológicas desta dissertação.
 \toprule
 Referência & Contribuição considerada & Implicação neste estudo \\
 \midrule
-\citeonline{bonutti:12}; \citeonline{ceschia:23} &
+\citeonline{bonutti:12} e \citeonline{ceschia:23} &
 Formulações, benchmarks e validação. &
 Manter modelos, dados e avaliadores identificados. \\
 \citeonline{luhao:10} e \citeonline{wahid:19} &
@@ -415,7 +462,7 @@ Identificar a informação disponível à política de controle. \\
 \citeonline{sena:22} e \citeonline{londe:25} &
 Chaves aleatórias e hibridização com busca local. &
 Comparar representações sob o mesmo motor e decodificação determinística. \\
-\citeonline{lopez-ibanez:16}; \citeonline{demsar:06} &
+\citeonline{lopez-ibanez:16} e \citeonline{demsar:06} &
 Configuração automática e comparação em múltiplos problemas. &
 Separar seleção de confirmação e usar instâncias como blocos. \\
 \bottomrule
@@ -423,20 +470,8 @@ Separar seleção de confirmação e usar instâncias como blocos. \\
 \fonte{Elaboração própria a partir das referências citadas.}
 \end{table}
 
-A avaliação do ALNS reativo no modelo UFES reúne três perguntas.
-O ITC oferece um problema independente para examinar a implementação,
-o BRKGA fornece uma comparação heurística e o MILP permite obter
-certificados de qualidade quando há limites disponíveis.
-\begin{samepage}
-\begin{enumerate}
-\item Em quais instâncias e componentes da FO a busca melhora as iniciais
-e as referências disponíveis sob o orçamento declarado?
-\item Qual é o efeito de substituir a seleção reativa por uniforme,
-mantendo as demais decisões da configuração?
-\item Como qualidade, factibilidade e variabilidade se comparam às do BRKGA
-nas condições comuns definidas pelo protocolo?
-\end{enumerate}
-\end{samepage}
-O Capítulo~\ref{sec-avaliacao} apresenta as comparações já concluídas.
-A atribuição de ganho à seleção reativa depende da ablação. A extensão
-das conclusões às instâncias reservadas depende da avaliação nesse conjunto.
+A literatura orienta três decisões desta pesquisa. Primeiro, medir quantas buscas
+entregam uma grade completa. Depois, identificar as penalidades que explicam seu
+custo e compará-lo às referências de cada problema. Por fim, acompanhar quando
+cada melhoria ocorre e com que frequência se repete. O próximo capítulo define
+as regras da UFES e do ITC que dão significado a essas medidas.

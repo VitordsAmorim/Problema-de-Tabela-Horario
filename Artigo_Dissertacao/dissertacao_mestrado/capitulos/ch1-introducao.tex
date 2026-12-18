@@ -1,84 +1,133 @@
 \chapter{Introdução}
 \label{sec-introducao}
-A construção de uma tabela-horário universitária exige distribuir encontros
-semanais entre períodos, recursos físicos e professores. As decisões são
-interdependentes: uma alocação pode ocupar um professor ou currículo necessário
-para outra disciplina. Além da ausência de conflitos, uma solução deve atender
-preferências de organização dos horários, expressas por penalidades ponderadas.
 
-Esta dissertação trata a formulação operacional representada nas instâncias da
-Universidade Federal do Espírito Santo (UFES) disponíveis no projeto e o
-benchmark ITC-2007 CB-CTT, variante UD2. São modelos distintos: capacidade é
-dura na UFES e suave no ITC; a UFES permite escolher professor por aula e o ITC
-fixa o docente por disciplina. O estudo distingue os requisitos computacionais
-implementados da validação institucional dos dados. Capacidade, tipo de recurso,
-vínculos e turnos não são corrigidos por suposição durante um experimento.
+Considere uma turma de graduação que precisa cursar duas disciplinas
+obrigatórias no mesmo semestre. Há vagas nas duas, mas a única aula de
+laboratório de uma delas coincide com uma aula da outra. Para o estudante,
+a consequência pode ser adiar uma disciplina. Para a coordenação, a solução
+depende de encontrar um período em que a turma, um professor habilitado e
+um laboratório adequado estejam livres. Se o laboratório já atende outra
+disciplina naquele período, a mudança envolve pelo menos duas aulas.
+Esse encadeamento de decisões caracteriza o problema de tabela-horário
+universitária \cite{ceschia:23}.
 
-\section{Objetivo e escopo}
-O objetivo geral é implementar e avaliar um método de Busca em Vizinhança Ampla
-Adaptativa (ALNS) com seleção reativa de operadores para melhorar uma grade
-inicial, preservando uma incumbente factível e a reprodutibilidade das execuções.
-O ponto de partida algorítmico é o ALNS de \citeonline{kiefer:17} para o CB-CTT.
-Investigamos duas escolhas na UFES. A primeira é selecionar os operadores pelo
-custo médio das candidatas que produziram, inclusive as rejeitadas. A segunda é
-orientar a remoção e a reinserção de aulas por necessidades da instituição,
-como reduzir os períodos vagos de um professor entre duas aulas no mesmo dia.
+Nos cursos de Computação da Universidade Federal do Espírito Santo (UFES),
+a distribuição semanal das aulas importa também depois de resolvidos os
+conflitos. Em Alegre, por exemplo, a oferta diurna de Ciência da Computação
+e a noturna de Sistemas de Informação podem envolver os mesmos docentes
+\cite{lima:24}. Uma aula à noite seguida de outra na manhã seguinte pode
+encurtar o descanso. Para os trabalhadores abrangidos pela Consolidação das
+Leis do Trabalho, seu art.~66 prevê pelo menos onze horas consecutivas
+entre jornadas \cite{brasil:clt}. O modelo estudado registra a sequência de
+turnos como um evento de sobrecarga. Aferir o descanso em horas exigiria
+conhecer o início e o fim das jornadas de trabalho. Em outra dimensão, uma
+turma pode ter de comparecer ao campus para uma única aula isolada no dia.
+A escolha entre duas grades que atendem todas as aulas depende, portanto,
+de quais aspectos da rotina se deseja preservar.
 
-São objetivos específicos: explicitar os dois modelos e seus avaliadores;
-construir e persistir iniciais factíveis; implementar destruição e reparo com
-aceitação probabilística; desenvolver decodificadores BRKGA próprios para cada
-problema; configurar os métodos com protocolos de treino e seleção; e medir
-qualidade, factibilidade e variabilidade sob orçamentos registrados.
+Utilizamos duas medidas para descrever o que a coordenação recebe ao final
+de uma busca. A primeira é a \emph{factibilidade}. Uma grade factível
+atribui todas as aulas e satisfaz as restrições obrigatórias da respectiva
+formulação. A segunda é o \emph{custo}, dado pela soma ponderada das
+penalidades associadas às preferências. Valores menores são preferíveis
+segundo esses critérios. Em uma série de tentativas com o mesmo prazo,
+a proporção das que entregam uma grade factível é a \emph{cobertura}.
+A média dos custos resume a qualidade das grades entregues. Juntas, as duas
+medidas distinguem um método que costuma entregar uma grade aproveitável
+de outro que encontra, ocasionalmente, uma grade de custo muito baixo.
 
-O ALNS reativo é o método proposto e o BRKGA oferece uma comparação heurística.
-Na UFES, CPLEX, HiGHS e GLPK resolveram a mesma formulação MILP. Os certificados
-obtidos estabelecem a FO ótima das doze instâncias reais e da Toy sob as
-fixações de referência (Seção~\ref{sec:referencias-exatas-ufes}).
+\section{Problema de pesquisa e objetivos}
 
-Três perguntas orientam a avaliação da Seção~\ref{sec:evidencia-itc-ufes}.
-Primeiro, as violações e os custos calculados para as grades do ITC coincidem
-com os do validador oficial? Segundo, dado o orçamento de busca, quão perto
-as soluções de cada algoritmo chegam dos valores publicados para as mesmas
-instâncias? Terceiro, que grades factíveis os métodos produzem para Alegre
-e Vitória sob as regras da UFES, e quanto o ALNS melhora suas iniciais?
-Em Vitória, a grade institucional reconstruída oferece ainda uma referência
-prática. A campanha de 24~h compara os métodos nas doze instâncias UFES com
-vinte sementes comuns por instância e 180~s por execução na mesma máquina.
-A avaliação final dos dois métodos no ITC e a ablação da seleção reativa
-permanecem em aberto.
+O objetivo geral é desenvolver e avaliar uma busca adaptativa por grande
+vizinhança (ALNS) com seleção reativa de operadores para tabela-horário
+universitária. Para avaliá-la, comparamos sua capacidade de produzir e
+melhorar grades, sob um prazo comum, com a de um algoritmo genético de
+chaves aleatórias enviesadas (BRKGA). A investigação responde a três
+perguntas complementares.
 
-\section{Método de desenvolvimento e avaliação}
-A implementação utiliza Python e separa leitura e validação, expansão de aulas,
-geração de domínios, construção, busca, avaliação e persistência. Na UFES, uma etapa
-independente compara quatro construtivos e salva a melhor solução; o ITC usa
-seu construtivo próprio. As rodadas do ALNS reutilizam a inicial correspondente
-após revalidação. Dessa forma, a variação das
-sementes da busca não altera a inicial dentro de uma comparação pareada.
+\begin{enumerate}
+\item \textbf{Com que frequência cada método entrega uma grade factível no
+prazo?} Observamos em quais instâncias a construção deixa aulas pendentes
+e investigamos se uma decisão anterior consumiu uma opção indispensável
+para as aulas restantes.
+\item \textbf{Quando ambos entregam uma grade, de onde vem a diferença de
+custo?} Comparamos as soluções para a mesma instância e semente e
+decompomos a diferença segundo os critérios do respectivo modelo. Na UFES,
+usamos ainda as grades institucionais reconstruídas e os ótimos certificados
+para situar a magnitude dessa diferença.
+\item \textbf{O que muda se houver mais tempo para a busca?} Acompanhamos a
+mesma execução em instantes sucessivos. Assim podemos distinguir o tempo
+necessário para encontrar a primeira grade do tempo dedicado a aprimorá-la
+e medir a frequência e o tamanho das melhorias.
+\end{enumerate}
 
-A confiabilidade é examinada por testes pequenos de restrições, rejeição de
-movimentos, conservação dos índices, preservação da incumbente e igualdade
-entre avaliação incremental e completa. A Toy serve de controle funcional.
-O treino corrente abrange os semestres 2023/2, 2024/1 e 2025/1 de Alegre e
-Vitória. Os semestres 2025/2, 2026/1 e 2026/2 dos dois campi compõem o
-conjunto reservado aprovado por hash. A sintonia temporal do ALNS incluiu
-Alegre 2025/2 e excluiu Vitória 2025/1. A do BRKGA de uma chave usou o
-treino corrente. O capítulo experimental identifica essa exposição e avalia
-as configurações selecionadas em todas as doze instâncias.
+Para responder a essas perguntas, o trabalho especifica as restrições e os
+avaliadores dos dois problemas, implementa os operadores e os
+decodificadores adequados a cada um e separa a obtenção das grades iniciais
+do seu refinamento. O desenho experimental distingue a verificação dos
+custos, a escolha de configurações no treino e sua avaliação sob prazos e
+sementes registrados.
 
-\section{Organização}
-O Capítulo~\ref{sec-literatura} apresenta os conceitos que fundamentam o método.
-O Capítulo~\ref{sec-modelos} descreve separadamente os modelos UFES e ITC,
-suas restrições duras e suaves, pesos e diferenças. O
-Capítulo~\ref{sec-proposta} apresenta os mecanismos de solução e as quatro
-variantes: ALNS UFES, ALNS ITC, BRKGA UFES e BRKGA ITC.
-O Capítulo~\ref{sec-avaliacao} reúne metodologia experimental, configuração
-automática por irace, critérios de escolha e evidências disponíveis.
-O Capítulo~\ref{sec-conclusoes} discute os resultados e o desenvolvimento futuro.
+\section{Contribuição e alcance da comparação}
 
-A separação entre definição do problema, método e experimentos acompanha a
-organização encontrada nos trabalhos de \citeonline{rocha:13} e
-\citeonline{kampke:20}. Na dissertação de Rocha, o problema é apresentado no
-Capítulo 3, o GRASP no Capítulo 4 e a escolha de parâmetros na Seção 5.3 dos
-experimentos. Na tese de Kampke, a descrição do problema, a metodologia e os
-experimentos ocupam capítulos próprios. Aqui, essa separação permite comparar
-algoritmos sem confundir diferenças de implementação com diferenças do modelo.
+No estudo anterior para a UFES, \citeonline{lima:24} compararam o ALNS a
+uma construção heurística e a grades manuais. Aqui examinamos o que a
+busca pode aprender a cada tentativa de remover e reinserir aulas. No
+ALNS de \citeonline{kiefer:17}, eventos como obter uma nova melhor
+solução ou aceitar uma candidata dão crédito aos operadores utilizados.
+Nossa proposta também aproveita a informação das candidatas rejeitadas.
+Ao fim de um bloco de iterações, o custo penalizado médio das candidatas
+geradas por cada operador orienta seu próximo sorteio. Com isso, a busca
+pode distinguir dois reparos cujas candidatas foram rejeitadas, mas que
+deixaram quantidades diferentes de aulas por alocar. A melhor grade
+factível permanece disponível durante todo o refinamento.
+
+O BRKGA oferece outra maneira de explorar as mesmas decisões. Uma
+população de vetores de números reais evolui por seleção e cruzamento,
+e um decodificador converte cada vetor em uma grade \cite{goncalves:11}.
+Na configuração principal, uma chave por aula participa tanto da escolha
+da próxima aula quanto da escolha de sua inserção. Uma comparação adicional
+no problema de referência usa uma segunda chave para a inserção. Enquanto
+o ALNS parte de uma grade factível salva e volta a decidir sobre aulas já
+alocadas, o decodificador constrói cada grade por inserções sucessivas.
+Essa diferença no ponto de partida é parte da comparação entre métodos
+completos. Medir a contribuição isolada da seleção reativa exige um
+experimento próprio, com o restante do ALNS mantido fixo.
+
+Estudamos doze instâncias dos campi de Alegre e Vitória e as 21 instâncias
+públicas da terceira modalidade da \emph{International Timetabling Competition}
+de 2007 (ITC-2007), na formulação baseada em currículos UD2
+\cite{bonutti:12}. Uma sala menor que a turma ilustra a necessidade de
+avaliadores distintos. Na UFES, essa sala é inadmissível. Na UD2, a aula
+pode ser alocada e cada estudante excedente acrescenta um ponto ao custo.
+O validador oficial permite conferir as grades do ITC. Para a UFES,
+certificados de programação inteira indicam quão próximas as soluções
+estão do melhor custo possível sob as fixações adotadas. As grades
+institucionais reconstruídas em dois semestres de Alegre e seis de Vitória
+oferecem uma referência para interpretar mudanças concretas, como eliminar
+uma janela de horário ou passar a usar mais salas para a mesma disciplina.
+
+Cada coleta responde a uma parte dessas perguntas. O diagnóstico do ITC
+verifica o comportamento dos métodos nas 21 instâncias com uma semente.
+As comparações anteriores da UFES observam repetidas tentativas a 180~s,
+enquanto o piloto temporal acompanha as mesmas buscas até 480~s nas seis
+instâncias de treino. Essas observações orientam a interpretação e a
+preparação da campanha. A comparação oficial prevê dez sementes por
+instância reservada e método. Uma das instâncias UFES hoje reservadas,
+Alegre 2025/2, já participou da seleção histórica do ALNS. O capítulo de
+resultados explicita essa exposição ao interpretar diferenças entre coletas.
+
+\section{Organização da dissertação}
+
+O Capítulo~\ref{sec-literatura} situa a proposta em relação aos trabalhos
+sobre construção de grades, seleção de operadores, chaves aleatórias e
+avaliação experimental. O Capítulo~\ref{sec-modelos} define as decisões
+admissíveis e o que compõe o custo em cada problema. A partir dessas
+definições, o Capítulo~\ref{sec-proposta} descreve como os dois métodos
+constroem, perturbam ou reconstroem uma grade. O
+Capítulo~\ref{sec-avaliacao} apresenta o desenho experimental e os critérios
+de escolha de parâmetros. O Capítulo~\ref{cap:resultados} reúne as evidências
+sobre cobertura, qualidade e evolução temporal, com a origem e o alcance de
+cada comparação. O Capítulo~\ref{sec-conclusoes} retoma as perguntas de
+pesquisa e identifica os pontos que dependem da avaliação reservada ou de
+validação com os responsáveis pelos cursos.
