@@ -4,31 +4,40 @@ O estudo mede o efeito da escolha de operadores e do reaquecimento no treino ITC
 A ablação entra no fim da fila da **VIXNBK235659**. A campanha de reserva docente no
 servidor da UFES tem cronograma e resultados independentes.
 
-## Como rodar tudo
+## Como acompanhar na VIX
 
-1. Extraia `PTH_ABLACAO.zip` em um diretório local novo fora do checkout em uso.
-   O exemplo abaixo supõe que o BAT extraído ficou em `C:\Estudos\PTH_ABLACAO\`.
-2. Na VIX, abra o **Prompt de Comando** na raiz do repositório que contém a fila atual.
-   O lançador usa o CPython 3.11.9 da `.venv` dessa raiz. O validador oficial exige `g++`
-   no PATH ou em `C:\Strawberry\c\bin`. Mantenha a VIX ligada à energia, com pelo menos
-   2 GiB livres. O executor mantém o Windows ativo durante as buscas.
-3. Indique o executável original do benchmark da VIX. Na primeira instalação, informe os
-   PIDs dos dois processos confirmados na fila atual da VIX. Os números abaixo correspondem
-   à fila em andamento no momento da preparação. O segundo argumento do BAT identifica a
-   raiz da fila. Se você escolheu outra pasta para o pacote, ajuste o caminho do BAT.
+A espera foi instalada em 18/12/2026 às 15h06 (Brasília), em uma pasta irmã do checkout.
+Ela usa o pacote da [revisão 3a3130dc](https://github.com/VitordsAmorim/Problema-de-Tabela-Horario/commit/3a3130dc7d204b7dbd5b0945057f687491603d17).
+Na raiz do repositório da VIX, consulte a espera pelo Prompt de Comando.
+
+```bat
+type "..\ablacao_vix_01\espera_passiva.json"
+```
+
+O supervisor do ICCSA considera outro Python uma carga concorrente. Por isso, a espera
+inicial usa o PowerShell e acompanha os dois supervisores anteriores por PID e hora de
+criação. Quando eles saem e o ICCSA registra a conclusão, a espera chama o BAT da ablação.
+O pacote confere os cinco manifestos e as sementes antes de iniciar o piloto.
+
+Depois que a ablação começar, consulte os recibos na mesma janela.
+
+```bat
+"..\ablacao_vix_01\PTH_ABLACAO\iniciar_ablacao_alns.bat" status "%CD%"
+```
+
+## Como retomar após a liberação da VIX
+
+Se a ablação for interrompida **depois** da conclusão do ICCSA, use a mesma instalação e
+o CPython 3.11.9 da `.venv` do checkout. O validador oficial exige `g++` no PATH ou em
+`C:\Strawberry\c\bin`. Mantenha a VIX ligada à energia, com pelo menos 2 GiB livres.
+O executor mantém o Windows ativo durante as buscas.
 
 ```bat
 set "ITC_BENCHMARK=%CD%\..\Timetabling\benchmark_machine\benchmark_my_windows_machine.exe"
-set "VIX_ABLACAO_ESPERAR_PIDS=22740 9300"
-"C:\Estudos\PTH_ABLACAO\iniciar_ablacao_alns.bat" aguardar "%CD%"
+"..\ablacao_vix_01\PTH_ABLACAO\iniciar_ablacao_alns.bat" aguardar "%CD%"
 ```
 
-Mantenha o processo aberto. O modo `aguardar` confere a conclusão da fila e espera o fim
-dos dois processos que a acompanham na VIX. Cada processo é identificado pelo PID e pela
-hora de criação. Em seguida, o lançador confere as sementes e inicia o piloto e o estudo.
-Para consultar o andamento, use o mesmo comando com `status` no lugar de `aguardar`.
-Após uma interrupção, repita `aguardar` na mesma pasta. O lançador usa as identidades salvas em
-`outputs/ablacao_vix_01/fila/observadores.json` e reaproveita as buscas com recibo válido.
+Mantenha o processo de retomada aberto. O lançador reaproveita as buscas com recibo válido.
 O ZIP contém o motor, as entradas, os pesos, as iniciais UFES e o fonte do validador.
 O executável do benchmark fica com seus arquivos auxiliares na VIX. [Benchmark](benchmark/LEIA-ME.txt).
 

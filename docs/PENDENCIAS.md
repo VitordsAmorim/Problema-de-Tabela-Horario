@@ -11,11 +11,12 @@ Preservar o checkout atual da VIX até a liberação da máquina (itens 7c e 7g)
 com PID 22740. A [fila pós-treino](campanha_iccsa/04-avaliacao.md#continuação-na-vix)
 usa outra revisão após o encerramento do treino RCL 3–8.
 
-**Próxima coleta na VIX após a fila atual.** O autor destinou a VIXNBK235659 à
-ablação do ALNS (item 9d) após o treino e a seleção revisados de uma chave no ITC,
-os dois lotes de treino UFES e as 330 buscas oficiais UFES e ITC com sua certificação.
-Uma interrupção ou uma decisão inconclusiva mantém a fila pendente. A campanha de
-reserva docente no servidor da UFES segue de forma independente.
+**Ablação enfileirada na VIX em 18/12/2026 às 15h06 (Brasília).** A máquina confirmou
+o estado `aguardando_fila` do supervisor da ablação (PID 20092), com zero buscas iniciadas.
+Ele aguarda o treino e a seleção revisados de uma chave no ITC, os dois lotes de treino
+UFES e a certificação das 330 buscas oficiais UFES e ITC. Uma interrupção ou uma decisão
+inconclusiva mantém a espera. A reserva docente no servidor da UFES segue de forma
+independente. [Consulta de andamento na VIX](../PTH_ABLACAO/README.md#como-acompanhar-na-vix).
 
 Este é o arquivo único para acompanhar o que falta. Cada caixa indica a etapa em
 que precisa ser fechada e a evidência necessária. Os cinco [guias da campanha](campanha_iccsa/README.md)
@@ -296,10 +297,11 @@ recibos. Ao fechar um item, registrar aqui a decisão e a revisão, o teste ou o
     no limite. Fixar por problema os parâmetros comuns já selecionados, operadores,
     penalidades, horizonte e resfriamento de base. Registrar a origem da configuração
     e a possível vantagem de R por ter sido a variante sintonizada.
-  - [ ] Na VIX, armar o observador em uma pasta exclusiva fora do checkout, com
-    `iniciar_ablacao_alns.bat aguardar "%CD%"` a partir da raiz da fila.
-    O [guia da ablação](../PTH_ABLACAO/README.md) informa o caminho do benchmark
-    oficial já localizado na máquina e como consultar o estado ou retomar a espera.
+  - [x] Instalar a espera na pasta irmã `ablacao_vix_01`. A VIX confirmou o pacote de
+    `3a3130dc` (SHA-256 `182acb2bd3c80f6058172a65781c81616769eabf094a14d02fd2fe105f11c3f7`)
+    e a espera nativa pelos observadores 22740 e 9300. A conferência das 26 sementes
+    na Brisingr encontrou zero colisões no checkout, no ZIP histórico e nos três
+    worktrees com registros de busca. [Guia da ablação](../PTH_ABLACAO/README.md).
   - [ ] Aguardar o coordenador certificar as 120 buscas UFES e as 210 ITC, liberar
     sua trava e registrar a conclusão. O observador confere os cinco manifestos e
     audita as sementes no acervo da VIX antes de iniciar a coleta. Preservar a
