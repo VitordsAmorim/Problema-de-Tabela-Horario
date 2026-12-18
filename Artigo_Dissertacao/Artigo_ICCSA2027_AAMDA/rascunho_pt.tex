@@ -28,17 +28,14 @@
 
 \titlerunning{Factibilidade e custo de tabelas-horário}
 \subtitle{Do ITC-2007 à Aplicação na UFES}
-\author{Vitor~Dos~Santos~Amorim\inst{1,*}\orcidID{\href{https://orcid.org/0000-0002-8405-4369}{\textrm{0000-0002-8405-4369}}} \and
-Maria~Claudia~Silva~Boeres\inst{1}\orcidID{\href{https://orcid.org/0000-0001-9801-2410}{\textrm{0000-0001-9801-2410}}} \and
-Edmar~Hell~Kampke\inst{2}\orcidID{\href{https://orcid.org/0000-0001-5276-1483}{\textrm{0000-0001-5276-1483}}}}
+\author{Vitor~Dos~Santos~Amorim\inst{*}\orcidID{\href{https://orcid.org/0000-0002-8405-4369}{\textrm{0000-0002-8405-4369}}} \and
+Maria~Claudia~Silva~Boeres\orcidID{\href{https://orcid.org/0000-0001-9801-2410}{\textrm{0000-0001-9801-2410}}} \and
+Edmar~Hell~Kampke\orcidID{\href{https://orcid.org/0000-0001-5276-1483}{\textrm{0000-0001-5276-1483}}}}
 \authorrunning{V. D. S. Amorim et al.}
 \institute{Programa de Pós-Graduação em Informática\\
 Universidade Federal do Espírito Santo, Vitória, ES, Brasil\\
 \textsuperscript{*}Autor correspondente: \email{vitor.amorim@edu.ufes.br}\\
-\email{boeres@inf.ufes.br}
-\and Departamento de Computação\\
-Universidade Federal do Espírito Santo, Alegre, ES, Brasil\\
-\email{edmar.kampke@ufes.br}}
+\email{boeres@inf.ufes.br}\quad\email{edmar.kampke@ufes.br}}
 \maketitle
 % Preferir quebras mais compactas nos parágrafos justificados, sem forçar
 % linhas curtas em ambientes de composição flexível, como a bibliografia.
@@ -65,10 +62,9 @@ No treino com 78~s por busca, a configuração mais bem
 classificada do BRKGA de uma chave entregou 65 das 70 grades exigidas.
 Nos cursos de Computação da Universidade Federal do Espírito Santo
 (UFES), o ALNS entregou grades factíveis nas 480 buscas de 180~s e o
-BRKGA, em 440. O piloto da UFES incluiu seis instâncias, com três
-buscas por método em cada uma. Entre o terceiro e o oitavo minuto,
-o valor da função objetivo caiu em 18 das 18~buscas do BRKGA e
-em 7 das 18 do ALNS.
+BRKGA, em 440. No piloto da UFES (seis instâncias de treino, três buscas
+por método e instância), o custo caiu entre 180 e 480~s em 18/18 buscas do
+BRKGA e 7/18 do ALNS. O ALNS terminou com menor custo nos 18 pares.
 \keywords{Tabela-horário universitária \and Busca adaptativa \and Chaves aleatórias
 \and Otimização combinatória}
 \end{abstract}
@@ -330,18 +326,24 @@ Na VIXNBK235659, usaremos dez sementes inéditas por instância reservada,
 comuns aos métodos. Em \texttt{comp15} a \texttt{comp21}, avaliaremos ALNS
 e as duas versões do BRKGA a 78~s (210 buscas). Repetiremos a análise sem
 \texttt{comp15}, equivalente a \texttt{comp03} do treino~\cite{decoster:22}.
-Na UFES, ALNS e BRKGA de uma chave terão 480~s por busca (120 buscas).
-As seis instâncias já participaram de coletas e ALG\_20252 integrou a
-seleção histórica do ALNS.
+Na UFES, definiremos no treino um limite de tempo comum ao ALNS e ao
+BRKGA de uma chave para as 120 buscas. As seis instâncias reservadas já
+participaram de coletas e ALG\_20252 integrou a seleção histórica do ALNS.
 
 Por método e instância, informaremos cobertura, entregas nas dez buscas
 previstas, falhas técnicas, interrupções e buscas concluídas sem grade.
 Para custos factíveis, relataremos tamanho da amostra, média, mediana,
-desvio padrão amostral e extremos. Os testes exigirão dez buscas concluídas
-com grade factível por método em cada instância do problema. Caso contrário,
-a análise será descritiva. Usaremos os custos médios por instância no teste
-pareado de Wilcoxon para dois métodos e no de Friedman para as três versões
-do ITC, com ajuste de Holm nos contrastes pareados~\cite{derrac:11}.
+desvio padrão amostral e extremos. Em cada problema, só aplicaremos testes
+se as dez buscas de cada método em cada instância terminarem com grade
+factível no prazo. Caso contrário, a análise será descritiva.
+
+A unidade de análise será a instância, com o custo médio das dez buscas
+por método. Adotaremos nível de significância de 5\%. Na UFES, usaremos
+o teste pareado de Wilcoxon, quando aplicável. No ITC, usaremos o teste
+de Friedman para as três versões e a correção de Holm~\cite{derrac:11}
+para dois contrastes pareados. O principal compara o ALNS reativo ao
+BRKGA de uma chave. O secundário compara as versões do BRKGA com uma e
+duas chaves.
 
 \subsection{Calibração e sintonia dos algoritmos}
 
@@ -393,7 +395,7 @@ Perfil & Seleção & Parâmetros de busca \\
 % 9 configurações x 14 instâncias x 5 sementes x 78 s = 13 h 39 min por versão.
 \midrule
 \multicolumn{3}{@{}l@{}}{\textbf{ITC, BRKGA de uma chave.}
-Seleção inconclusiva (78~s por busca, 13~h~39~min no total).}\\
+Seleção inicial inconclusiva (78~s por busca, 13~h~39~min).}\\
 \end{tabular*}\par\nointerlineskip
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
 \addlinespace[2pt]
@@ -487,13 +489,13 @@ VIX\_20251 & 530 & 530 & 530 & 0,00 & 0 & 755 & 725 & 720 & 4,58 & 3 \\
   }
   \node at (54,-8.5) {Tempo total (s)};
 \end{tikzpicture}
-\Description{Medianas do custo do BRKGA menos o do ALNS aos 180, 360 e 480 segundos.
+\Description{Mediana das diferenças por semente (BRKGA menos ALNS) aos 180, 360 e 480 segundos.
 Em Alegre, 265, 250 e 245 pontos em 2023/2, 115, 105 e 100 em 2024/1 e 225, 200 e
 200 em 2025/1. Em Vitória, respectivamente 165, 140 e 135, 170, 155 e 150 e
 225, 195 e 190.}
-\caption{Mediana das diferenças pareadas de custo (BRKGA menos ALNS)
-no piloto da UFES. Os segmentos ligam os três instantes observados em
-cada semestre, com três sementes por método.}
+\caption{Piloto da UFES. Em cada semestre e instante, subtraímos o custo
+do ALNS do custo do BRKGA para cada semente e calculamos a mediana das
+três diferenças. Valores positivos indicam menor custo do ALNS.}
 \label{fig:piloto}
 \end{figure}
 
@@ -508,12 +510,14 @@ e 235 para 205, 215 e 225. A redução mediana foi 4,26\%, a maior do
 intervalo. Comparar as medianas (220 e 215) daria 2,27\%, pois buscas
 diferentes definiram cada mediana. No ALNS, as seis reduções medianas
 foram nulas. Nenhum método atingiu o critério de ganho mediano de pelo
-menos 5\% em duas instâncias nesse intervalo. Mantivemos o limite comum
-de 480~s para incluir as melhorias tardias. Três sementes por instância
-não bastam para afirmar que esse limite seja ótimo.
+menos 5\% em duas instâncias nesse intervalo. O piloto registrou ganhos
+até os 480~s, mas não permite determinar quando deixam de ser relevantes.
+Antes de fixar o limite comum, avaliaremos tempos maiores nas instâncias
+de treino.
 
 % Estudo independente. Ver horizontes_ufes.json em
 % outputs/acervo/ufes/derivados/pos_pilotos_iccsa_vix/selecionados/.
+\begin{samepage}
 Em estudo separado, dobramos $H$ de 4.757 para 9.514 iterações no ALNS,
 mantendo os demais parâmetros e os 480~s. As 36 buscas (sementes 76382011
 a 76382013) produziram grades factíveis. O tempo mediano até $T_{\min}$
@@ -521,6 +525,8 @@ passou de 167,74 para 338,89~s. Em 18 pares, o custo caiu em cinco, não
 mudou em seis e subiu em sete. Exigíamos ganho mediano de 5\% em duas
 instâncias e mediana positiva entre as seis medianas. Nenhuma atingiu
 5\% e a mediana geral foi zero. Mantivemos $H=4.757$.
+
+\end{samepage}
 
 \input{resultados_itc_pt}
 \input{resultados_ufes_pt}
@@ -546,9 +552,12 @@ BRKGA construiu cada grade. Na UFES, a seleção usou 180~s por busca
 no ALNS e 600~s no BRKGA. Medir o efeito da regra reativa exige variar
 apenas essa regra~\cite{turkes:21}.
 
-No ITC, a seleção de uma chave foi inconclusiva e a de duas está pendente.
-As sintonias foram independentes. Só a faixa de duas chaves inclui a
-população histórica de 30 indivíduos. Na UFES, faltam os perfis finais.
+No ITC, repetiremos a sintonia e a seleção apenas do BRKGA de uma chave,
+elevando de 2 para 3 o tamanho mínimo da lista restrita de candidatos
+($3\leq L\leq 8$). A nova sintonia prevê até 600 buscas de 78~s cada.
+Esse esforço adicional afeta a interpretação dos dois contrastes. A versão
+de duas chaves mantém $2\leq L\leq 8$ e aguarda o resultado da seleção. Só sua faixa de população
+inclui os 30 indivíduos usados anteriormente. Na UFES, faltam os perfis finais.
 
 \section{Conclusões}
 

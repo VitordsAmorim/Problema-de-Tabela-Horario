@@ -20,17 +20,14 @@
 \title{Feasibility and Cost of University Timetables with ALNS and BRKGA}
 \titlerunning{Feasibility and Cost of University Timetables}
 \subtitle{From ITC-2007 to an Application at UFES}
-\author{Vitor~Dos~Santos~Amorim\inst{1,*}\orcidID{\href{https://orcid.org/0000-0002-8405-4369}{\textrm{0000-0002-8405-4369}}} \and
-Maria~Claudia~Silva~Boeres\inst{1}\orcidID{\href{https://orcid.org/0000-0001-9801-2410}{\textrm{0000-0001-9801-2410}}} \and
-Edmar~Hell~Kampke\inst{2}\orcidID{\href{https://orcid.org/0000-0001-5276-1483}{\textrm{0000-0001-5276-1483}}}}
+\author{Vitor~Dos~Santos~Amorim\inst{*}\orcidID{\href{https://orcid.org/0000-0002-8405-4369}{\textrm{0000-0002-8405-4369}}} \and
+Maria~Claudia~Silva~Boeres\orcidID{\href{https://orcid.org/0000-0001-9801-2410}{\textrm{0000-0001-9801-2410}}} \and
+Edmar~Hell~Kampke\orcidID{\href{https://orcid.org/0000-0001-5276-1483}{\textrm{0000-0001-5276-1483}}}}
 \authorrunning{V. D. S. Amorim et al.}
 \institute{Postgraduate Program in Computer Science\\
 Federal University of Espírito Santo, Vitória, ES, Brazil\\
 \textsuperscript{*}Corresponding author: \email{vitor.amorim@edu.ufes.br}\\
-\email{boeres@inf.ufes.br}
-\and Postgraduate Program in Computer Science\\
-Federal University of Espírito Santo, Alegre, ES, Brazil\\
-\email{edmar.kampke@ufes.br}}
+\email{boeres@inf.ufes.br}\quad\email{edmar.kampke@ufes.br}}
 \maketitle
 % Match the Portuguese draft's paragraph settings, excluding the bibliography.
 \AddToHook{para/begin}{\ifnum\tolerance<1000 \looseness=-1\relax\fi}
@@ -54,9 +51,9 @@ penalties. In training with 78~s per run, the top-ranked one-key BRKGA
 configuration produced 65 of the 70 required timetables.
 For computing programs at the Federal University of Espírito Santo (UFES),
 ALNS found feasible timetables in all 480 runs of 180~s and BRKGA in 440.
-The UFES pilot covered six instances with three runs per method on each.
-Between minutes three and eight, the objective value fell in all 18 BRKGA
-runs and in 7 of 18 ALNS runs.
+In the UFES pilot (six training instances, three runs per method per
+instance), costs fell between 180 and 480~s in all 18 BRKGA runs and
+7 of 18 ALNS runs. ALNS finished with a lower cost in all 18 pairs.
 \keywords{University timetabling \and Adaptive search \and Random keys
 \and Combinatorial optimization}
 \end{abstract}
@@ -335,27 +332,25 @@ only for positive denominators and then take the median. The gap above the
 optimum $z^\star$ is $b(t)-z^\star$.
 
 On VIXNBK235659, all methods will share ten new seeds per reserved
-instance. On \texttt{comp15} to \texttt{comp21}, we will compare one-key
-BRKGA with ALNS and two-key BRKGA at 78~s per run (210 runs). We will
-repeat the analysis without \texttt{comp15}, equivalent to the training
-instance \texttt{comp03}~\cite{decoster:22}. On the six reserved UFES instances,
-ALNS and one-key BRKGA will have 480~s per run (120 runs). All six appeared
-in earlier experiments, including ALG\_20252 in ALNS configuration selection.
+instance. We will test all three ITC versions on \texttt{comp15} to
+\texttt{comp21} at 78~s per run (210 runs) and repeat the analysis without
+\texttt{comp15}, equivalent to \texttt{comp03} in training~\cite{decoster:22}.
+We will use the UFES training instances to set a common time limit for the
+120 test runs of ALNS and one-key BRKGA. All six reserved instances appeared in earlier
+experiments, including ALG\_20252 in ALNS configuration selection.
 
-For each method and instance, we will report coverage and how many of the
-ten planned runs found a feasible timetable within the time limit. We distinguish
-technical failures, interruptions and completed runs without a feasible
-timetable. For feasible costs, we will report the count, mean, median,
-sample standard deviation, minimum and maximum. We will compare costs
-only in pairs with two feasible timetables.
+For each method and instance, we will report coverage, feasible runs out
+of ten, technical failures, interruptions and completed runs without a
+feasible timetable. For feasible costs, we report the count, mean,
+median, sample standard deviation, minimum and maximum.
 
-For each problem, we will test cost differences only if all ten runs
-finish within the time limit with feasible timetables for every method and instance.
-Otherwise, we will report descriptive results only. We will use the
-instance as the unit of analysis, taking each method's mean over ten
-timetables. We will apply the Wilcoxon signed-rank test for two methods
-when applicable and the Friedman test for the three ITC versions, with
-Holm's adjustment for pairwise tests~\cite{derrac:11}.
+For each problem, all ten runs per method and instance must finish with
+a feasible timetable on time. Otherwise, the analysis is descriptive only.
+We will test mean costs per instance at the 5\% level using the Wilcoxon
+signed-rank test for UFES when applicable and the Friedman test for the
+three ITC versions. Holm's correction~\cite{derrac:11} covers two paired
+ITC contrasts. We compare one-key BRKGA with reactive ALNS (primary)
+and with two-key BRKGA (secondary).
 
 \subsection{Algorithm Calibration and Tuning}
 
@@ -409,7 +404,7 @@ Profile & Selection & Search parameters \\
 % 9 configurações x 14 instâncias x 5 sementes x 78 s = 13 h 39 min por versão.
 \midrule
 \multicolumn{3}{@{}l@{}}{\textbf{ITC, one-key BRKGA.}
-Inconclusive selection (78~s per run, 13~h~39~min in total).}\\
+Initial selection inconclusive (78~s per run, 13~h~39~min).}\\
 \end{tabular*}\par\nointerlineskip
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
 \addlinespace[2pt]
@@ -506,14 +501,14 @@ VIX\_20251 & 530 & 530 & 530 & 0.00 & 0 & 755 & 725 & 720 & 4.58 & 3 \\
   }
   \node at (54,-8.5) {Total time (s)};
 \end{tikzpicture}
-\Description{Median paired cost differences between BRKGA and ALNS at
+\Description{Median of the cost differences by seed (BRKGA minus ALNS) at
 180, 360 and 480 seconds. In Alegre, the differences are 265, 250 and
 245 points in 2023/2, 115, 105 and 100 in 2024/1, and 225, 200 and
 200 in 2025/1. In Vitória, the corresponding values are 165, 140 and
 135, then 170, 155 and 150, and finally 225, 195 and 190.}
-\caption{Median paired cost difference (BRKGA minus ALNS) in the UFES
-pilot. Each line connects three observations for one semester, based on
-three seeds per method.}
+\caption{UFES pilot. For each semester and time point, we subtracted the
+ALNS cost from the BRKGA cost for each seed and took the median of the
+three differences. Positive values indicate a lower cost for ALNS.}
 \label{fig:piloto}
 \end{figure}
 
@@ -530,8 +525,9 @@ to 215 and 235 to 225. The median reduction was 4.26\%, the largest in
 this interval. Comparing median costs (220 and 215) gives only 2.27\%
 because different runs set the two medians. All six ALNS median reductions
 were zero. Neither method reached a median gain of 5\% on two instances.
-We kept the common 480~s limit to capture late gains. Three seeds per
-instance do not establish an optimal time limit.
+The pilot captured gains up to 480~s but cannot tell us when further gains
+become negligible. We will test longer runs on the training instances before
+setting a common time limit.
 
 % Estudo independente. Ver horizontes_ufes.json em
 % outputs/acervo/ufes/derivados/pos_pilotos_iccsa_vix/selecionados/.
@@ -575,10 +571,12 @@ The results compare the methods as a whole. To measure the contribution
 of the reactive rule, we would need to vary only that rule in
 ALNS~\cite{turkes:21}.
 
-ITC testing awaits a decision on the inconclusive one-key selection and
-the outcome of two-key selection. We tuned the versions independently.
-Only the two-key range includes the population size of 30 used in the
-earlier experiments. We still need to select the final UFES configurations.
+For ITC, we will repeat tuning and selection only for one-key BRKGA,
+raising the minimum candidate list size from 2 to 3 ($3\leq L\leq 8$).
+Both contrasts must account for up to 600 extra tuning runs of 78~s each.
+Two-key BRKGA retains $2\leq L\leq 8$ and awaits selection results. Only its
+population range includes the 30 individuals used previously. We have yet
+to select the final UFES configurations.
 
 \section{Conclusions}
 

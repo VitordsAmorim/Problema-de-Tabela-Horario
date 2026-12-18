@@ -55,17 +55,17 @@ conferência acontece de **22 a 25 de junho de 2027**, em Bali, Indonésia.
 
 | Item das instruções | Situação nos fontes |
 |---|---|
-| Autoria e contato (§§ 4.1, 5.2–5.3, 6.2) | Os dois cabeçalhos identificam Vitor Dos Santos Amorim como único correspondente. Os três e-mails acompanham as respectivas afiliações. Os ORCIDs de Maria Claudia Silva Boeres e Edmar Hell Kampke coincidem com os que publicaram no ICCSA. O ORCID de Vitor, [0000-0002-8405-4369](https://orcid.org/0000-0002-8405-4369), foi informado pelo autor e incluído nos dois cabeçalhos. |
+| Autoria e contato (§§ 4.1, 5.2–5.3, 6.2) | Os dois cabeçalhos identificam Vitor Dos Santos Amorim como único correspondente. Os três autores compartilham a afiliação ao PPGI da UFES, em Vitória, com os respectivos e-mails. Os ORCIDs de Maria Claudia Silva Boeres e Edmar Hell Kampke coincidem com os que publicaram no ICCSA. O ORCID de Vitor, [0000-0002-8405-4369](https://orcid.org/0000-0002-8405-4369), foi informado pelo autor e incluído nos dois cabeçalhos. |
 | Estrutura e extensão (§§ 4.1–4.4) | Ambos usam a classe LNCS, as fontes do exemplo, título curto, resumo e palavras-chave. Com as referências, cada versão tem 18 páginas. Os dois textos têm seis seções e apresentam o plano de avaliação nas instâncias reservadas na seção 5.2. |
 | Acessibilidade e apresentação (§§ 3, 4.5–4.8) | Cada versão contém dez tabelas, quatro equações e um pseudocódigo editável. As quatro figuras são vetoriais, legíveis em escala de cinza e têm descrições alternativas no fonte. O texto remete a cada tabela, figura e algoritmo. |
 | Referências e declarações (§§ 4, 4.9, 10) | Os dois textos geram as referências citadas com BibTeX e `splncs04`. Os créditos em português registram a ausência de financiamento e de conflitos de interesse. No fonte em inglês, a declaração provisória sobre o uso de IA está comentada e não aparece no PDF. |
 | Entrega e prova (§§ 5–10) | Para a versão definitiva, faltam incorporar os resultados da avaliação, revisar o inglês, confirmar pelos coautores a representação dos nomes para indexação e reunir PDF, fontes, figuras e bibliografia correspondentes. A licença assinada e a revisão da prova são etapas posteriores da publicação. |
 
 A grafia completa de Maria e os dois identificadores dos coautores constam no mesmo
-capítulo publicado pela Springer. As unidades são o PPGI em Vitória e o Departamento
-de Computação em Alegre. [Capítulo do ICCSA](https://doi.org/10.1007/978-3-030-24302-9_16) ·
-[PPGI da UFES](https://informatica.ufes.br/en/pos-graduacao/PPGI) ·
-[Departamento de Computação da UFES](https://ccens.ufes.br/ccens/departamento-de-computacao).
+[capítulo do ICCSA publicado pela Springer](https://doi.org/10.1007/978-3-030-24302-9_16).
+Por orientação do autor, os dois textos identificam o [PPGI da UFES](https://informatica.ufes.br/en/pos-graduacao/PPGI)
+em Vitória como Programa de Pós-Graduação em Informática em português e
+Postgraduate Program in Computer Science em inglês.
 
 ## Pontos para a escrita do trabalho
 
@@ -91,11 +91,15 @@ Na Tabela 6, o tempo nominal soma os limites das reavaliações das finalistas e
 referência. Na UFES, foram 330 buscas de 180 s para o ALNS e 150 de 600 s para o
 BRKGA. No ITC, foram 630 de 78 s para o ALNS e outras 630 para o BRKGA de uma
 chave, 13 h 39 min por versão. O perfil `r02_elite003` do BRKGA é o primeiro
-colocado no treino. A seleção foi inconclusiva.
+colocado no treino inicial. A seleção foi inconclusiva. A seção 5.7 distingue
+essa coleta da [nova sintonia de uma chave](../../docs/campanha_iccsa/03-sintonia-itc.md#decisão-para-a-nova-coleta),
+que eleva o tamanho mínimo da lista de 2 para 3 e mantém o máximo de 8.
 
 Na Tabela 7 e na Figura 2, os três instantes pertencem às
 mesmas 36 buscas do piloto. Cada método usou as sementes 76381011, 76381012 e 76381013
-em cada uma das seis instâncias de treino.
+em cada uma das seis instâncias de treino. Na figura, subtrair o custo do ALNS do
+custo do BRKGA em cada semente antes de calcular a mediana. Os 480 s delimitam
+o piloto. O limite comum da UFES será revisto no treino.
 Calcular os ganhos percentuais em cada trajetória antes de obter a mediana por
 instância. O mesmo cuidado vale para os recortes da seleção do ALNS no ITC.
 

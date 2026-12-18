@@ -80,16 +80,16 @@ das buscas e atingiu 1.100 nessa execução (Figura~\ref{fig:ufes-dispersao-48h}
 % os SHA-256 de execucoes.csv da campanha de 48 h e da referência MILP de 3600 s.
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=.85\linewidth]{figuras/dispersao_ufes_48h.pdf}
+\includegraphics[width=.95\linewidth]{figuras/dispersao_ufes_48h.pdf}
 \Description{Medianas e intervalos interquartis de custo acima do ótimo em
 doze instâncias da UFES. Nas onze instâncias com grades de ambos os métodos,
 os intervalos do ALNS ficam inteiramente à esquerda dos do BRKGA. A mediana
 mais distante do ótimo é a do BRKGA em Alegre 2025/1, com 1212,5 pontos.
 Em Alegre 2026/2, o BRKGA não obteve grade factível.}
-\caption{Distância ao ótimo aos 180~s na UFES. Os símbolos indicam as
-medianas e os segmentos ligam os quartis das 40 execuções, calculados por
-interpolação linear. O eixo usa a escala de raiz quadrada, com os valores
-em pontos. Em ALG\_20262 o BRKGA não obteve grade.}
+\caption{Custo acima do ótimo aos 180~s na UFES. Os símbolos indicam as
+medianas e os segmentos ligam o primeiro e o terceiro quartis das 40 buscas,
+calculados por interpolação linear. A escala é de raiz quadrada, com valores
+em pontos. Em ALG\_20262, o BRKGA obteve 0/40 grades factíveis.}
 \label{fig:ufes-dispersao-48h}
 \end{figure}
 
