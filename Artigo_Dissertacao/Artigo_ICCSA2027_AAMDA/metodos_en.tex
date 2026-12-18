@@ -120,10 +120,10 @@ for the first time earn 15 if they improve on the current solution and 18
 if they worsen it. For repair operators, the mean reward is multiplied by
 the ratio of the mean run time of the reference repair to that of repair $i$.
 
-Our contribution is to adapt Souza's~\cite{souza:25} rule for choosing
-$\alpha$ in reactive GRASP to ALNS operator selection. Both $d$ and $r$
-receive $F(s')$ even on rejection. Every $B$ iterations, we use only the
-block's scores, excluding prior weights and run times.
+We adapt Souza's~\cite{souza:25} rule for choosing $\alpha$ in reactive
+GRASP to operator selection. We record $F(s')$ for both $d$ and $r$,
+whether the search accepts or rejects $s'$. Every $B$ iterations, we use only scores from the
+current block, excluding previous weights and run times.
 
 In each group $G$ (removal or repair), we draw uniformly without replacement
 until each operator has run once, then use the current probabilities.
@@ -161,8 +161,7 @@ stagnation and restarts.
 
 \subsection{Proposed Algorithm}
 
-Algorithm~\ref{alg:reativo} summarizes reactive ALNS. Acceptance determines
-the next timetable, but every candidate contributes to the probability update.
+Algorithm~\ref{alg:reativo} records each score even when the current timetable stays unchanged.
 % The order follows the ITC implementation. At UFES, scores are recorded
 % and probabilities updated before acceptance, with the same effect on the next draw.
 \newcounter{algoritmo}
@@ -180,16 +179,17 @@ the next timetable, but every candidate contributes to the probability update.
 \footnotesize\raggedright
 \tituloalg{alg:reativo}{Proposed reactive ALNS}
 \passo{$s\gets s_0$, $s^\star\gets s_0$, $T\gets T_0$}
+\passo{Set uniform $P$ in each group, zero sums and counts and mark all operators as unused}
 \passo{\textbf{while} time remains \textbf{do}}
-\passo[1]{Draw $d$ and $r$ separately}
+\passo[1]{Draw $d$ and $r$ without replacement in each group until all are used, then by $P$}
 \passo[1]{Set the number of lectures $k$ to remove according to the model}
 \passo[1]{$s'\gets r(d(s,k))$}
 \passo[1]{Use $F(s')$ to decide whether to accept $s'$}
 \passo[1]{\textbf{if} $s'$ is feasible and $f(s')<f(s^\star)$}
 \passo[2]{Validate and save $s^\star\gets s'$ within the time limit}
 \passo[1]{\textbf{if} $s'$ is accepted \textbf{then} $s\gets s'$}
-\passo[1]{Record $F(s')$ for $d$ and $r$}
-\passo[1]{\textbf{every} $B$ iterations, update $P_i$ using (\ref{eq:metodo-reativo})}
+\passo[1]{Add $F(s')$ and count one use for each of $d$ and $r$}
+\passo[1]{\textbf{every} $B$ iterations, update $P$ by (\ref{eq:metodo-reativo}) and reset block sums and counts}
 \passo[1]{Cool $T$ down to $T_{\min}$}
 \passo{\textbf{return} $s^\star$}
 \smallskip\hrule

@@ -11,7 +11,7 @@
 \hypersetup{
   pdftitle={Feasibility and Cost of University Timetables with ALNS and BRKGA},
   pdfauthor={Vitor Dos Santos Amorim, Maria Claudia Silva Boeres, Edmar Hell Kampke},
-  pdfsubject={Working draft for the AAMDA workshop at ICCSA 2027},
+  pdfsubject={Computational Optimization and Applications (COA 2027), ICCSA 2027},
   pdflang={en}
 }
 
@@ -33,27 +33,26 @@ Federal University of Espírito Santo, Vitória, ES, Brazil\\
 \AddToHook{para/begin}{\ifnum\tolerance<1000 \looseness=-1\relax\fi}
 
 \begin{abstract}
-Building a university timetable means matching the schedules of student
-groups and instructors with the availability of classrooms and labs.
-Even without conflicts, students may travel to campus for a single
-lecture and instructors may have long gaps between lectures. Hours of
-idle time can leave students tired and make it harder to concentrate
-in the next class. We ask how often two methods find feasible timetables
-within the time limit per run, which penalties affect timetable quality
-most and how much quality improves with more search time.
-Our variant of adaptive large neighborhood search (ALNS) selects operators
-based on the mean score of their candidate solutions. We compare ALNS with
-a biased random-key genetic algorithm (BRKGA). In the initial ITC-2007
-comparison, both methods found feasible timetables on all 21 instances
-within the 180~s limit per run. ALNS achieved a lower cost on every
-instance, with a median difference of 245 points in the weighted sum of
-penalties. In training with 78~s per run, the top-ranked one-key BRKGA
-configuration produced 65 of the 70 required timetables.
-For computing programs at the Federal University of Espírito Santo (UFES),
-ALNS found feasible timetables in all 480 runs of 180~s and BRKGA in 440.
-In the UFES pilot (six training instances, three runs per method per
-instance), costs fell between 180 and 480~s in all 18 BRKGA runs and
-7 of 18 ALNS runs. ALNS finished with a lower cost in all 18 pairs.
+University timetabling is a combinatorial optimization problem. Even
+without conflicts, students may travel to campus for a single lecture
+and instructors may face long gaps between lectures. The wait may leave
+students tired and make it harder to concentrate. We ask how often
+two methods find feasible timetables within a given time limit, which
+penalties contribute most to cost and how much more search time helps.
+We propose a reactive strategy for adaptive large neighborhood search
+(ALNS). We update each operator's selection probability using the mean
+score of all candidates it helped generate, regardless of whether the search
+accepted them. We compare ALNS with a biased random-key genetic
+algorithm (BRKGA). In the initial ITC-2007 comparison, both methods found
+feasible timetables on all 21 instances within 180~s per run. ALNS had
+a lower cost on every instance, with a median difference of 245 points
+in the weighted sum of penalties. For computing programs at the Federal
+University of Espírito Santo (UFES), ALNS found feasible timetables in all
+480 runs of 180~s and BRKGA in 440. In both problems, we identified
+early decoder choices that prevent completion of a timetable. In the UFES
+pilot (six training instances, three runs per method per instance), costs
+fell between 180 and 480~s in all 18 BRKGA runs and 7 of 18 ALNS runs.
+ALNS finished with a lower cost in all 18 pairs.
 \keywords{University timetabling \and Adaptive search \and Random keys
 \and Combinatorial optimization}
 \end{abstract}
@@ -108,16 +107,17 @@ At UFES, Lima et al.~\cite{lima:24} compared timetables from adaptive large
 neighborhood search (ALNS) with those prepared by hand or by a constructive
 heuristic.
 
-Final cost alone tells us little about when a feasible timetable first
-becomes available or how much it improves. We track both stages and, in
-Vitória, compare solutions with reconstructed institutional timetables.
+Final cost tells us little about the decisions that led to a timetable.
+In ALNS, for example, how should we assess an operator when the search
+rejects its candidate? Kiefer, Hartl and Schnell~\cite{kiefer:17} reward
+operators according to the outcome of each iteration. We propose to separate
+candidate acceptance from operator assessment. Each candidate's score,
+even after rejection, influences later draws of removal and repair operators.
 
-We propose a variant of the ALNS of Kiefer, Hartl and Schnell~\cite{kiefer:17}.
-Our reactive strategy selects removal and repair operators using the mean
-score of their candidates, including rejected ones. We compare reactive
-ALNS with a biased random-key genetic algorithm (BRKGA)~\cite{goncalves:11}
-with one key per lecture. A secondary analysis compares one-key and two-key
-BRKGA on the ITC instances.
+We compare reactive ALNS with a biased random-key genetic algorithm
+(BRKGA)~\cite{goncalves:11} with one key per lecture. We examine which
+choices prevent the decoder from completing a timetable, compare one and two
+keys on ITC and use reconstructed timetables from both UFES campuses.
 
 \section{Problem Description}
 \label{sec:problema}
@@ -544,57 +544,72 @@ this configuration.
 \input{resultados_itc_en}
 \input{resultados_ufes_en}
 
+% Diagnóstico local do decodificador: tests/itc2007/test_comp05.py e
+% docs/campanha_iccsa/03-sintonia-itc.md. As testemunhas não integram a coleta da VIX.
+\subsection{Feasibility Limitations of the BRKGA Decoder}
+\label{sec:bloqueios}
+
+The decoder keeps earlier assignments. In both cases below, this rule
+prevents it from completing a timetable under the chosen configuration.
+
+\textbf{ITC, \texttt{comp05}.} Six mutually conflicting courses require
+16 lectures in just 16 available periods. Only \texttt{Bibgra} can use
+periods five and six on day three, so it must use both. The decoder starts
+with either \texttt{Bibgra} or \texttt{BibgraCS}, scheduling three lectures
+of each in succession. With one key and $L=2$, the decoder processes each course's
+lectures in order of their keys. The only possible sequences of list positions are
+111, 112, 122 and 222. Of 16 combinations per course order, three violate
+the initial tie-break by smallest key. In a local analysis, we enumerated all
+$2\times13=26$ possible starts. In 25, \texttt{Bibgra} occupied neither
+period. In the last, it occupied just one. We found feasible
+timetables with one key and $L=3$ and with two keys and $L=2$.
+
+\textbf{UFES, ALG\_20262.} Twenty evening lectures with over 40 students
+needed all ten periods in each of two 70-seat rooms (S1 and S4). Both
+fixed lectures of ALGONUM (32 students) therefore had to use S9 (40 seats).
+All three rooms tied on cost for the first lecture. Breaking ties by room
+code left only S1 and S4 on the two-entry list. Any key used a large room,
+leaving at most 19 slots for twenty lectures. The initial ALNS timetable
+used S9. On ALG\_20252, an instance of the same size
+(Table~\ref{tab:instancias-ufes}), only 18 lectures needed large rooms
+and BRKGA completed all 40 timetables.
+
 \subsection{Discussion and Limitations}
 \label{sec:discussao}
 
-On \texttt{comp05}, comparing only the costs of feasible timetables
-would exclude all eight one-key BRKGA finalists. List size varied along
-with other parameters (Table~\ref{tab:perfis}), so we cannot isolate its
-effect. In Alegre in 2026/2, the list of two options excluded room S9
-from the first lecture onward.
+Given the restriction on \texttt{comp05}, we will repeat tuning and selection
+only for one-key BRKGA,
+raising the minimum list size from 2 to 3 ($3\leq L\leq 8$). Both
+contrasts must account for up to 600 extra tuning runs of 78~s each.
+Two-key BRKGA retains $2\leq L\leq 8$ and awaits selection results.
+Only its population range includes the 30 individuals used previously.
 
-For coordinators, the value of extra search time depends on the quality
-of the timetable already available. In the Vitória pilot for 2025/1,
-costs fell in all three BRKGA runs during the final two minutes. Even so,
-the median cost difference in favor of ALNS fell only from 195 to 190 points.
+In Vitória in 2025/1, BRKGA improved in all three runs during the final
+two minutes of the pilot, yet the median cost difference in favor of ALNS
+fell only from 195 to 190 points. Coordinators must weigh this gain against
+the time spent waiting. Choosing between fewer gaps and greater room
+stability also calls for input from instructors and students.
 
-In the earlier Vitória study, BRKGA reduced gaps in instructors' schedules
-relative to the institutional timetables but increased the total number
-of extra rooms used across courses. The weights quantify this trade-off.
-To find out whether it reflects the preferences of instructors and
-students, we would need to ask them.
-
-ALNS started with a feasible timetable and BRKGA built each timetable
-from its keys. At UFES, the time limits per run during configuration
-selection also differed, at 180~s for ALNS and 600~s for BRKGA.
-The results compare the methods as a whole. To measure the contribution
-of the reactive rule, we would need to vary only that rule in
-ALNS~\cite{turkes:21}.
-
-For ITC, we will repeat tuning and selection only for one-key BRKGA,
-raising the minimum candidate list size from 2 to 3 ($3\leq L\leq 8$).
-Both contrasts must account for up to 600 extra tuning runs of 78~s each.
-Two-key BRKGA retains $2\leq L\leq 8$ and awaits selection results. Only its
-population range includes the 30 individuals used previously. We have yet
-to select the final UFES configurations.
+We compared complete methods. ALNS started with a feasible timetable
+and BRKGA built each timetable. UFES configuration selection allowed
+180~s per run for ALNS and 600~s for BRKGA. Final UFES configurations
+are pending. Measuring the effect of the reactive strategy requires
+varying only that rule~\cite{turkes:21}.
 
 \section{Conclusions}
 
-Coordinators need a feasible timetable before enrollment opens. In Alegre,
-the first room choice prevented BRKGA from completing 40 timetables.
-In Vitória, BRKGA reduced instructor gaps relative to the institutional
-timetables but used more rooms per course.
+Our strategy uses the quality of every candidate to guide operator
+selection, even when the search keeps the current timetable. In the
+180~s runs, reactive ALNS had a lower cost on all 21 ITC instances and in
+439 of 440 feasible UFES pairs. Both methods produced lower-cost timetables than the
+reconstructed ones on both campuses. In Vitória, BRKGA reduced
+instructor gaps but used more rooms per course.
 
-In the earlier 180~s runs, reactive ALNS had a lower cost on all 21 ITC
-instances and in 439 of 440 feasible UFES pairs. On the ITC, two keys
-reduced BRKGA costs in 99 of 126 pairs (median reduction of 5.34\%).
-In training at 78~s per run, the top-ranked one-key configuration produced
-no feasible timetable in any of the five runs on \texttt{comp05}.
-
-In the UFES pilot, costs fell between 180 and 480~s in all 18 BRKGA runs
-and 7 of 18 ALNS runs. Despite median BRKGA gains ranging from 1.29\% to
-10\% per instance, ALNS retained the lower cost in all 18 pairs. The 330
-runs on the reserved instances are pending.
+On ITC, using two keys reduced costs in 99 of 126 pairs. On \texttt{comp05}
+and ALG\_20262, extra time could not overcome the decoder restrictions
+under the affected configurations. In the UFES pilot, costs fell between
+180 and 480~s in all 18 BRKGA runs and 7 of 18 ALNS runs. ALNS retained
+the lower cost in all 18 pairs. The 330 runs on reserved instances are pending.
 
 \begin{credits}
 % \subsubsection{Manuscript Preparation.}

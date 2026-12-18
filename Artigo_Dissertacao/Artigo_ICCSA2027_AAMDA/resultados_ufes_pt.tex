@@ -12,14 +12,11 @@
 \label{sec:resultados-historicos-ufes}
 
 Na coleta de 48~h na VIXNBK235659, usamos 40 sementes (314027021 a
-314027060) por instância a 180~s por busca. O ALNS partiu da mesma grade
-por semestre, de modo que a dispersão reflete a busca. O BRKGA usou
-uma chave por aula.
-
-O ALNS entregou 480/480 grades factíveis (100\%) e o BRKGA, 440/480
-(91,67\%). As 40 buscas sem grade ocorreram em Alegre em 2026/2. O ALNS teve menor
-custo em 439 dos 440 pares factíveis. As diferenças medianas por instância
-variaram de 115 a 1.195 pontos e de 14,98\% a 82,93\% (Tabela~\ref{tab:ufes-historico-custo}).
+314027060) por instância a 180~s por busca. O BRKGA de uma chave
+entregou 440/480 grades factíveis. As 40 ausências ocorreram em
+ALG\_20262 (Seção~\ref{sec:bloqueios}). O ALNS teve menor custo em
+439 dos 440 pares factíveis. As diferenças medianas por instância variaram
+de 115 a 1.195 pontos e de 14,98\% a 82,93\% (Tabela~\ref{tab:ufes-historico-custo}).
 
 \begin{table}[!htb]
 \caption{UFES a 180~s. Custos das grades factíveis e medianas das
@@ -36,8 +33,8 @@ O ALNS obteve 40 grades por instância.}
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-8}\cmidrule(l){9-10}
 Instância & $z^\star$ & Manual & Melhor & Média & Melhor & Média & Grades & $d$ & \% \\
 \midrule
-ALG\_20232 & 1290 & s/r & 1290 & 1306,63 & 1475 & 1575,00 & 40/40 & 270 & 17,03 \\
-ALG\_20241 & 115  & s/r & 115  & 118,13  & 205  & 235,00  & 40/40 & 115 & 48,94 \\
+ALG\_20232 & 1290 & \ManualFO{ALG_20232} & 1290 & 1306,63 & 1475 & 1575,00 & 40/40 & 270 & 17,03 \\
+ALG\_20241 & 115  & \ManualFO{ALG_20241} & 115  & 118,13  & 205  & 235,00  & 40/40 & 115 & 48,94 \\
 ALG\_20251 & 715  & s/r & 720  & 731,00  & 920  & 1854,75 & 40/40 & 1195 & 62,13 \\
 ALG\_20252 & 1495 & s/r & 1515 & 1526,25 & 1685 & 1792,75 & 40/40 & 270 & 14,98 \\
 ALG\_20261 & 715  & s/r & 720  & 770,00  & 875  & 937,25  & 40/40 & 197,5 & 21,12 \\
@@ -59,17 +56,11 @@ ausência dessa referência. O traço indica falta de grade para o cálculo.
 \end{minipage}
 \end{table}
 
-Em ALG\_20262, vinte aulas noturnas com mais de 40 alunos exigiam todos
-os dez horários de cada sala de 70 lugares (S1 e S4). Os dois encontros
-fixos de ALGONUM (32 alunos) precisavam ocorrer em S9 (40 lugares).
-
-O BRKGA começava pelas aulas fixas. No primeiro encontro, as três salas
-empatavam em custo. O desempate por código e $L=2$ deixavam só S1 e
-S4 na lista. Qualquer chave ocupava uma sala grande, deixando no máximo
-19 horários para vinte aulas. O decodificador não revia essa decisão.
-A inicial do ALNS já usava S9 nos dois encontros. Em ALG\_20252, com as
-mesmas dimensões (Tabela~\ref{tab:instancias-ufes}), só 18 aulas exigiam
-salas grandes. O BRKGA completou as 40 grades.
+% comparacao.fo_antes e fo_ate_180s, por instância e semente. Uma inicial por instância.
+Nas 480 buscas, o ALNS melhorou a grade inicial, a mesma para as 40
+sementes de cada instância. A redução mediana variou de 13,29\% em
+ALG\_20232 a 92,59\% em ALG\_20262. Nesta última, os eventos de
+sobrecarga docente caíram de 16 na inicial para um em cada grade final.
 
 O BRKGA venceu apenas em ALG\_20261 com a semente 314027039. Obteve
 915 pontos e o ALNS, 1.815, dos quais 1.000 por sobrecarga. Nesse semestre,
@@ -80,7 +71,7 @@ das buscas e atingiu 1.100 nessa execução (Figura~\ref{fig:ufes-dispersao-48h}
 % os SHA-256 de execucoes.csv da campanha de 48 h e da referência MILP de 3600 s.
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=.95\linewidth]{figuras/dispersao_ufes_48h.pdf}
+\includegraphics[width=\linewidth]{figuras/dispersao_ufes_48h.pdf}
 \Description{Medianas e intervalos interquartis de custo acima do ótimo em
 doze instâncias da UFES. Nas onze instâncias com grades de ambos os métodos,
 os intervalos do ALNS ficam inteiramente à esquerda dos do BRKGA. A mediana
@@ -99,42 +90,38 @@ a sobrecarga docente nas 40 grades. O BRKGA registrou uma ocorrência
 em 31 grades e duas em outras duas, a 1.000 pontos por ocorrência.
 
 O CPLEX comprovou os doze ótimos em até 3.600~s por instância. O HiGHS
-confirmou os valores, com buscas complementares iniciadas do zero em
-ALG\_20261 e ALG\_20262. Apenas o ALNS atingiu o ótimo, em uma das
-40 buscas de ALG\_20232 e em 17 das 40 de ALG\_20241. A distância mediana ao ótimo variou
-de 5 a 32,5 pontos no ALNS e de 120 a 1.212,5 nas onze instâncias com
-grades do BRKGA. Em Vitória, os dez pontos acima do ótimo na melhor
-grade do ALNS equivalem a 50\% do ótimo em 2024/1 e a 1,94\% em 2025/1.
+confirmou os valores, com buscas complementares em ALG\_20261 e ALG\_20262.
+O ALNS atingiu o ótimo em 18/480 buscas (1/40 em ALG\_20232 e 17/40 em
+ALG\_20241) e o BRKGA em 0/440 com grade factível. O excesso mediano por
+instância variou de 5 a 32,5 pontos no ALNS e de 120 a 1.212,5 no BRKGA.
 
 % Referência: outputs/ufes/referencia_ufes/resultados/fo_ufes.csv, SHA-256
-% d55d82a2d4f947d1eb9ed2bbd72b693e899785c942909aa2521c81b9fc47b48a.
+% 6ea79e89e026e0f4965058957065efced8ce9b70314c755384950a1bc40127d6.
 % Coleta de 48 h: fo = fo_ate_180s nas 920 grades. Dividir as parcelas
 % ponderadas pelos pesos de tab:parcelas-ufes antes de contar ocorrências.
 \subsubsection{Comparação com as grades institucionais.}
 
-Em Vitória, reconstruímos e validamos seis grades (456 aulas), atribuindo
-salas admissíveis nos casos ambíguos. Cada método reduziu o custo nas
-240 buscas. Por semestre, a redução mediana variou de 66,03\% a 96,30\%
-no ALNS e de 51,76\% a 78,84\% no BRKGA.
+Em Alegre, reconstruímos as grades de 2023/2 e 2024/1 com um docente
+por disciplina. Na ausência do nome, usamos o primeiro habilitado da
+lista. Em 2024/1, ajustamos dois horários e quatro salas. Ambos os métodos
+reduziram o custo nas 80 buscas de cada um. A sobrecarga docente caiu de dez
+eventos para um em 2023/2 e de oito para zero em 2024/1. A comparação
+depende da docência adotada na reconstrução.
 
-O ALNS eliminou de sete a nove isolamentos por grade e o BRKGA, de cinco
-a oito. As janelas desapareceram nas 240 grades do ALNS e em 221 do
-BRKGA. Nas outras 19, restou uma janela. Em 2024/1 (Tabela~\ref{tab:grade-vix}),
-sete isolamentos custaram 700 pontos, quatro janelas, 200, e as variações
-de horário, 45. No ALNS (semente 314027025), restaram seis variações
-de horário (30 pontos).
-
-O BRKGA aumentou o total de salas adicionais usadas pelas disciplinas
-nas 240 grades. Em 2025/1, por exemplo, a referência registrava três
-salas adicionais. Com a semente 314027049, o BRKGA usou doze e o ALNS,
-nenhuma. Ambos eliminaram as quatro janelas da referência. O número de
-isolamentos caiu de 13 para seis com o BRKGA e para cinco com o ALNS.
+Em Vitória, reconstruímos seis grades (456 aulas), atribuindo salas
+admissíveis nos casos ambíguos. Cada método reduziu o custo nas 240
+buscas. A redução mediana por semestre variou de 66,03\% a 96,30\% no
+ALNS e de 51,76\% a 78,84\% no BRKGA. O ALNS eliminou as janelas nas
+240 grades e o BRKGA em 221. O BRKGA aumentou o total de salas adicionais
+por disciplina nas 240 grades.
+Em 2024/1 (Tabela~\ref{tab:grade-vix}), sete isolamentos custaram 700
+pontos, quatro janelas, 200, e as variações de horário, 45. No ALNS
+(semente 314027025), restaram seis variações de horário (30 pontos).
 
 \subsubsection{Evolução do custo nas buscas de 180~s.}
 
-Das 960 buscas de 180~s da coleta histórica da UFES, 920 já haviam produzido
-uma grade factível nos primeiros 45~segundos. Nos três intervalos
+Das 960 buscas, 920 já tinham grade factível aos 45~s. Nos três intervalos
 seguintes de 45~s, o custo caiu em 204, 169 e 149 das 480 buscas do ALNS
-e em 386, 376 e 371 das 440 do BRKGA. De 135 a 180~s, a redução mediana
-entre as buscas que melhoraram foi de dez pontos nos dois métodos.
-Incluindo as buscas sem melhora, a mediana foi zero no ALNS e dez no BRKGA.
+e em 386, 376 e 371 das 440 do BRKGA. No último intervalo, a redução
+mediana foi de dez pontos entre as buscas que melhoraram nos dois métodos.
+Incluindo ganhos nulos, foi zero no ALNS e dez no BRKGA.

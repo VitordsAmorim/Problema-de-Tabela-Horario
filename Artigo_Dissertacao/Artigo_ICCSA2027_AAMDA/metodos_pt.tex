@@ -108,26 +108,23 @@ da UFES e $\pi=1.000$. As células vazias indicam períodos livres.}
 
 \subsection{Estratégia reativa de seleção dos operadores}
 
-Tanto Kiefer et al.~\cite{kiefer:17} quanto nossa variante adaptam as
-probabilidades de seleção dos operadores durante a busca~\cite{ropke:06}.
-Kiefer et al. sorteiam cada operador em proporção ao seu peso. A cada
-100 iterações, atualizam $w_i\gets0{,}84w_i+0{,}16a_i$, em que $a_i$ é o
-prêmio médio por uso no bloco. Uma nova melhor solução rende 30 pontos.
-Outras soluções aceitas pela primeira vez rendem 15 se melhoram a atual
-e 18 se a pioram. Nos reparos, o prêmio médio é multiplicado pela razão
-entre os tempos médios do reparo de referência e do reparo $i$.
+As duas variantes do ALNS adaptam as probabilidades de seleção~\cite{ropke:06}.
+Kiefer et al.~\cite{kiefer:17} sorteiam operadores em proporção ao peso
+$w_i$. A cada 100 iterações, fazem $w_i\gets0{,}84w_i+0{,}16a_i$, com
+prêmio médio $a_i$ por uso. Uma nova melhor solução vale 30 pontos.
+Outras soluções inéditas aceitas valem 15 se melhoram a atual e 18 se
+a pioram. Nos reparos, multiplicam $a_i$ pela razão entre os tempos
+médios do reparo de referência e do reparo $i$.
 
-Nossa contribuição é adaptar à seleção de operadores do ALNS a regra
-que Souza~\cite{souza:25} usa para escolher $\alpha$ no GRASP reativo.
-Atribuímos a $d$ e $r$ a pontuação $F(s')$ de cada candidata, aceita ou
-rejeitada. A cada $B$ iterações, recalculamos as probabilidades só com as
-pontuações do bloco, sem usar pesos anteriores nem tempos de execução.
+Aplicamos aos operadores a regra que Souza~\cite{souza:25} usa para escolher
+$\alpha$ no GRASP reativo. Atribuímos a $d$ e $r$ a pontuação $F(s')$ de cada
+candidata, mesmo rejeitada. A cada $B$ iterações, usamos só o bloco
+corrente, sem pesos anteriores ou tempos de execução.
 
-Em cada grupo $G$ (remoção ou reparo), sorteamos uniformemente e sem
-reposição até usar cada operador uma vez. Depois, seguimos as probabilidades
-vigentes. Seja $M_i$ a média de $F(s')$ nos usos de $i$ no bloco.
-Operadores sem uso recebem a média das médias observadas no grupo.
-Para o próximo bloco, a probabilidade de escolher $i$ é
+Em cada grupo $G$ (remoção ou reparo), sorteamos uniformemente sem
+reposição até usar todos e depois seguimos $P$. Seja $M_i$ a média
+de $F(s')$ nos usos de $i$ no bloco. Para os não usados, adotamos a
+média das médias do grupo. No bloco seguinte,
 \begin{equation}
  P_i=\frac{\max(M_i,\varepsilon)^{-\delta}}
  {\sum_{j\in G}\max(M_j,\varepsilon)^{-\delta}},
@@ -150,16 +147,14 @@ $s^\star$ ou se $F(s')\leq F(s)$. Nos demais casos admissíveis, o recozimento
 simulado aceita a piora $\Delta=F(s')-F(s)$ com probabilidade $\exp(-\Delta/T)$.
 Assim, podemos explorar grades incompletas e preservar $s^\star$.
 
-Kiefer et al.~\cite{kiefer:17} reaquecem a busca e restauram o tamanho
-máximo da remoção após estagnação. Adotamos um único resfriamento
-geométrico de $T_0$ a $T_{\min}$ em $H$ iterações, mantendo $T_{\min}$
-até o fim. Sem reaquecimento, evitamos calibrar parâmetros adicionais
-de estagnação e reinício.
+Após estagnação, Kiefer et al.~\cite{kiefer:17} reaquecem a busca e
+restauram a remoção máxima. Para evitar calibrar critérios de reinício,
+resfriamos geometricamente de $T_0$ a $T_{\min}$ em $H$ iterações e
+mantemos $T_{\min}$ até o fim.
 
 \subsection{Algoritmo proposto}
 
-O Algoritmo~\ref{alg:reativo} resume o ALNS reativo. A aceitação determina
-a próxima grade, mas toda candidata entra no recálculo das probabilidades.
+O Algoritmo~\ref{alg:reativo} registra a pontuação de cada candidata, mesmo rejeitada.
 % A ordem de registro é a do ITC. Na UFES, o registro e a atualização
 % antecedem a aceitação, com a mesma pontuação e efeito sobre o próximo sorteio.
 \newcounter{algoritmo}
@@ -177,16 +172,17 @@ a próxima grade, mas toda candidata entra no recálculo das probabilidades.
 \footnotesize\raggedright
 \tituloalg{alg:reativo}{ALNS reativo proposto}
 \passo{$s\gets s_0$, $s^\star\gets s_0$, $T\gets T_0$}
+\passo{Iniciar $P$ uniforme por grupo, zerar somas e contagens e marcar todos como pendentes}
 \passo{\textbf{enquanto} houver tempo \textbf{faça}}
-\passo[1]{Sortear $d$ e $r$ separadamente}
+\passo[1]{Sortear $d$ e $r$ por grupo, sem reposição até usar todos do grupo e depois por $P$}
 \passo[1]{Definir o número de aulas $k$ a retirar conforme o modelo}
 \passo[1]{$s'\gets r(d(s,k))$}
 \passo[1]{Calcular $F(s')$ e decidir a aceitação}
 \passo[1]{\textbf{se} $s'$ for factível e $f(s')<f(s^\star)$}
 \passo[2]{Validar e guardar $s^\star\gets s'$ dentro do limite de tempo}
 \passo[1]{\textbf{se} aceitar $s'$ \textbf{então} $s\gets s'$}
-\passo[1]{Registrar $F(s')$ para $d$ e $r$}
-\passo[1]{\textbf{a cada} $B$ iterações, recalcular $P_i$ por (\ref{eq:metodo-reativo})}
+\passo[1]{Somar $F(s')$ e contar um uso para $d$ e para $r$}
+\passo[1]{\textbf{a cada} $B$ iterações, atualizar $P$ por (\ref{eq:metodo-reativo}) e zerar somas e contagens do bloco}
 \passo[1]{Resfriar $T$ até $T_{\min}$}
 \passo{\textbf{devolver} $s^\star$}
 \smallskip\hrule

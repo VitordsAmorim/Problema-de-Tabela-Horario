@@ -91,7 +91,7 @@ Na Tabela 6, o tempo nominal soma os limites das reavaliações das finalistas e
 referência. Na UFES, foram 330 buscas de 180 s para o ALNS e 150 de 600 s para o
 BRKGA. No ITC, foram 630 de 78 s para o ALNS e outras 630 para o BRKGA de uma
 chave, 13 h 39 min por versão. O perfil `r02_elite003` do BRKGA é o primeiro
-colocado no treino inicial. A seleção foi inconclusiva. A seção 5.7 distingue
+colocado no treino inicial. A seleção foi inconclusiva. A seção 5.8 distingue
 essa coleta da [nova sintonia de uma chave](../../docs/campanha_iccsa/03-sintonia-itc.md#decisão-para-a-nova-coleta),
 que eleva o tamanho mínimo da lista de 2 para 3 e mantém o máximo de 8.
 
@@ -125,8 +125,21 @@ primeiro lugar sem empate e 70 grades factíveis em 70 buscas.
 
 A Tabela 10 mede a diferença em pontos e em relação ao custo do BRKGA,
 apenas nos pares com duas grades.
-A comparação com a grade institucional usa a mediana das 40 buscas por método
-e semestre.
+A coluna Manual usa as [oito referências reconstruídas](../../outputs/ufes/referencia_ufes/README.md).
+Em Alegre, expor os critérios de docência e os ajustes de 2024/1. Distinguir
+na interpretação a grade reconstruída e a inicial usada pelo ALNS.
+
+Para medir o ganho do ALNS, comparar dentro de cada busca o custo da inicial
+com o da melhor grade factível entregue até 180 s. Calcular as reduções
+absolutas e percentuais antes de tomar as medianas. No ITC, usar os 21 registros
+do diagnóstico e restringir a análise da distância ao ótimo aos 17 certificados.
+Na UFES, agrupar por instância as 40 buscas da coleta de 48 h. As iniciais
+diferem entre instâncias. A redução mede o efeito conjunto da busca sobre cada
+inicial. Avaliar a contribuição isolada da estratégia reativa requer outro estudo.
+
+A seção 5.7 distingue a [enumeração local de comp05](../../tests/itc2007/test_comp05.py)
+do treino na VIX e do caso histórico de `ALG_20262`. O projeto mantém um único
+pseudocódigo e quatro figuras até a [decisão sobre o diagrama](../../docs/PENDENCIAS.md).
 
 Na versão de submissão, dar prioridade às diferenças por instância no teste
 e ao custo da sintonia de cada configuração selecionada.
@@ -150,7 +163,7 @@ e ao custo da sintonia de cada configuração selecionada.
 
 | Arquivo | Uso |
 |---|---|
-| [Rascunho em português (PDF)](build/rascunho_pt.pdf) · [Fonte principal](rascunho_pt.tex) | A seção 5.2 descreve o protocolo das 330 buscas reservadas. A seção 5.4 apresenta o piloto e o estudo do resfriamento a 480 s na UFES. A seção 5.5 reúne o diagnóstico do ITC a 180 s e o treino a 78 s. A seção 5.6 apresenta a coleta histórica da UFES a 180 s e a comparação com as grades institucionais. A seção 5.7 discute as limitações e as configurações pendentes. |
+| [Rascunho em português (PDF)](build/rascunho_pt.pdf) · [Fonte principal](rascunho_pt.tex) | A seção 5.2 descreve o protocolo das 330 buscas reservadas. A seção 5.4 apresenta o piloto e o estudo do resfriamento a 480 s na UFES. A seção 5.5 reúne o diagnóstico do ITC a 180 s e o treino a 78 s. A seção 5.6 apresenta a coleta histórica da UFES a 180 s e a comparação com as grades institucionais. A seção 5.7 explica os bloqueios do decodificador. A seção 5.8 discute as limitações e os testes pendentes. |
 | [Métodos](metodos_pt.tex) · [Resultados ITC](resultados_itc_pt.tex) · [Resultados UFES](resultados_ufes_pt.tex) | Seções incluídas pelo fonte principal. As tabelas e os comentários de procedência identificam os dados usados. |
 | [Artigo em inglês (PDF)](build/modelo_en.pdf) · [Fonte principal](modelo_en.tex) | Tradução da versão em português para revisão dos autores. Inclui [métodos](metodos_en.tex), [resultados do ITC](resultados_itc_en.tex) e [resultados da UFES](resultados_ufes_en.tex). A Tabela 5 usa os dados compartilhados com o português e a dissertação. |
 | [Bibliografia de trabalho](referencias.bib) | Os dois textos citam 22 referências. O art. 66 da CLT contextualiza o descanso entre jornadas e [Souza](../../docs/referencias/Souza-TCC-MBV-GRASP.pdf) apresenta a regra adaptada para a seleção reativa. O catálogo de dados OptHub é identificado em nota de rodapé na seção 5.5. |

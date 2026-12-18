@@ -1,18 +1,22 @@
 \subsection{Resultados do ITC-2007}
 \label{sec:itc-historico}
 
-O diagnóstico foi uma comparação inicial sem sintonia. Em cada instância,
-executamos uma busca do ALNS e uma do BRKGA de uma chave, com 30 indivíduos.
-Alternamos a ordem dos métodos e usamos a semente de busca 7 e o limite
-de 180~s. O ALNS partiu da grade construída com a semente 42. O validador
-oficial confirmou a factibilidade e o custo das 42 grades.
+No diagnóstico sem sintonia, alternamos a ordem dos métodos e fizemos
+uma busca por método e instância (180~s, semente 7). O BRKGA usou uma
+chave por aula e 30 indivíduos. O validador oficial confirmou os custos
+e a factibilidade das 42 grades.
+% outputs/itc/alns/campanhas/diagnostico_21_180s/execucoes.csv, SHA-256
+% c01323a6b945ceabe071d64c2b20f176fb6cdfb31b4acaa7be9060d24085ea59.
+% Reduções absolutas e relativas calculadas por registro sobre a FO inicial.
+O ALNS melhorou as 21 grades iniciais (semente 42), com reduções
+medianas de 467 pontos e 85,69\%. Frente ao BRKGA, venceu nas 21
+instâncias, com reduções medianas de 245 pontos e 72,84\%.
 
-O ALNS apresentou menor custo nas 21 instâncias. A diferença mediana
-foi de 245 pontos, e a redução percentual mediana foi de 72,84\% em
-relação ao BRKGA. O ALNS atingiu o ótimo em \texttt{comp01} (5 pontos
-aos 71,02~s) e \texttt{comp11} (0 aos 7,65~s). A Tabela~\ref{tab:itc-historico}
-também mostra uma segunda coleta, restrita ao BRKGA. As duas coletas
-de 180~s usaram uma máquina distinta da empregada no treino de 78~s.
+Nos 17 casos com ótimo comprovado, o ALNS atingiu dois
+(\texttt{comp01} e \texttt{comp11}) e o BRKGA, nenhum. Os excessos
+medianos foram 45 e 295 pontos, respectivamente. A
+Tabela~\ref{tab:itc-historico} inclui outra coleta do BRKGA.
+Ambas usaram máquina distinta da do treino de 78~s.
 
 % Duas coletas independentes na Brisingr. Colunas selecionadas das tabelas
 % ../tabelas/itc_diagnostico_21.tex e ../tabelas/itc_brkga_chaves_21.tex.

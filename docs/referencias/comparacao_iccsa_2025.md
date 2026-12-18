@@ -1,5 +1,13 @@
 # O que os artigos do ICCSA 2025 ensinam para a comparação entre ALNS e BRKGA
 
+**Orientação atual para o ICCSA 2027.** O workshop escolhido é o
+[Computational Optimization and Applications (COA 2027)](https://iccsa.org/workshops).
+As comparações com o AAMDA 2025 documentam as versões anteriores e a amostra
+original. Para o COA, avaliar a contribuição em otimização discreta, a qualidade
+das comparações experimentais e a aplicação aos dois campi da UFES. O artigo
+trata os bloqueios do decodificador na seção 5.7 e a discussão na 5.8.
+A decisão sobre a Figura 5 está nas [pendências](../PENDENCIAS.md).
+
 **Recomendação principal.** Abrir o artigo com a decisão que a coordenação precisa tomar.
 Quanto tempo vale a pena esperar por uma grade factível e quanto melhora uma grade já
 disponível? A introdução já distingue a frequência de entrega no prazo e o custo das
@@ -73,12 +81,10 @@ avaliar a revisão, interessa verificar que afirmação cada fonte sustenta.
 
 A [chamada do ICCSA 2027](https://iccsa.org/call-for-papers) define 12 a 18 páginas para
 artigo completo de workshop e 8 a 11 para curto. A categoria ainda está em aberto no guia
-local. Se o destino for artigo completo, resta uma página nominal na versão em português.
-Dois artigos de 2025 ocupam 19 páginas publicadas. Essa paginação não altera a regra atual.
-O [AAMDA 2027](https://ess.iccsa.org/workshops/) recebe trabalhos até **23 de março de 2027**
-e inclui aplicações de análise de dados. A contribuição mais direta para esse público é
-mostrar como os registros da busca permitem distinguir atraso, falha de construção e
-refinamento da grade. ALNS e BRKGA são meta-heurísticas de otimização.
+local. As versões atuais já ocupam o limite de um artigo completo. Dois capítulos de 2025
+têm 19 páginas publicadas. Essa paginação não altera a regra atual.
+O [COA 2027](https://iccsa.org/workshops) inclui otimização discreta,
+meta-heurísticas e estudos de caso. O prazo de submissão é **23 de março de 2027**.
 
 ## Oito estudos do AAMDA 2025
 

@@ -2,16 +2,20 @@
 \label{sec:itc-historico}
 
 In the initial comparison, we ran each method once per instance without
-tuning, alternating their order (seed 7, 180~s per run). ALNS started
-from a timetable built with seed 42. BRKGA used one key per lecture
-and 30 individuals. The official validator confirmed the feasibility and
-cost of all 42 timetables.
+tuning, alternating their order (180~s, seed 7). BRKGA used one key per
+lecture and 30 individuals. The official validator confirmed feasibility
+and costs for all 42 timetables.
+% outputs/itc/alns/campanhas/diagnostico_21_180s/execucoes.csv, SHA-256
+% c01323a6b945ceabe071d64c2b20f176fb6cdfb31b4acaa7be9060d24085ea59.
+% Reduções absolutas e relativas calculadas por registro sobre a FO inicial.
+ALNS improved on all 21 initial timetables (seed 42), with median
+reductions of 467 points and 85.69\%. ALNS also had a lower cost than BRKGA on all 21
+instances, with median reductions of 245 points and 72.84\%.
 
-ALNS had a lower cost on all 21 instances. The median difference was 245 points
-and the median reduction relative to BRKGA was 72.84\%. ALNS reached
-the optimum on \texttt{comp01} (5 points at 71.02~s) and \texttt{comp11}
-(0 at 7.65~s). Table~\ref{tab:itc-historico} also covers a separate BRKGA
-study. Both 180~s studies ran on a different machine from the 78~s training runs.
+Of the 17 proven optima, ALNS reached two (\texttt{comp01} and
+\texttt{comp11}) and BRKGA none. Median gaps were 45 and 295 points,
+respectively. Table~\ref{tab:itc-historico} includes a separate BRKGA
+study. Both studies used a different machine from the 78~s training runs.
 
 % Duas coletas independentes na Brisingr. Colunas selecionadas das tabelas
 % ../tabelas/itc_diagnostico_21.tex e ../tabelas/itc_brkga_chaves_21.tex.

@@ -12,7 +12,7 @@
 \hypersetup{
   pdftitle={Factibilidade e custo de tabelas-horário universitárias com ALNS reativo e BRKGA},
   pdfauthor={Vitor Dos Santos Amorim, Maria Claudia Silva Boeres, Edmar Hell Kampke},
-  pdfsubject={Rascunho em português para o workshop AAMDA do ICCSA 2027},
+  pdfsubject={Computational Optimization and Applications (COA 2027), ICCSA 2027},
   pdflang={pt-BR}
 }
 
@@ -42,27 +42,24 @@ Universidade Federal do Espírito Santo, Vitória, ES, Brasil\\
 \AddToHook{para/begin}{\ifnum\tolerance<1000 \looseness=-1\relax\fi}
 
 \begin{abstract}
-Elaborar o horário de aulas exige conciliar os horários de turmas e
-professores com a disponibilidade de salas e laboratórios. Mesmo sem
-conflitos, estudantes podem ir à universidade para uma única aula e
-professores podem ter longos intervalos entre aulas. Horas de espera
-sem atividades podem aumentar o cansaço dos estudantes e dificultar
-a concentração na aula seguinte. Investigamos com que frequência dois
-métodos entregam grades factíveis dentro do limite de tempo por busca,
-quais penalidades mais afetam a qualidade das grades e quanto essa
-qualidade melhora com mais tempo de execução.
-Nossa variante da busca adaptativa em vizinhança ampla (ALNS)
-escolhe operadores pela pontuação média das candidatas.
-Comparamos o ALNS com um algoritmo genético de chaves aleatórias
-enviesadas (BRKGA). No diagnóstico do ITC-2007, com limite de 180~s
-por busca, ambos entregaram grades factíveis nas 21 instâncias.
-O ALNS teve menor custo em todas, com diferença mediana de 245~pontos
-na soma ponderada das penalidades.
-No treino com 78~s por busca, a configuração mais bem
-classificada do BRKGA de uma chave entregou 65 das 70 grades exigidas.
-Nos cursos de Computação da Universidade Federal do Espírito Santo
-(UFES), o ALNS entregou grades factíveis nas 480 buscas de 180~s e o
-BRKGA, em 440. No piloto da UFES (seis instâncias de treino, três buscas
+Elaborar o horário de aulas é um problema de otimização combinatória.
+Mesmo sem conflitos, estudantes podem ir à universidade para uma única
+aula e professores podem ter longos intervalos entre aulas. A espera pode
+aumentar o cansaço dos estudantes e dificultar a concentração. Investigamos
+com que frequência dois métodos entregam grades factíveis no tempo
+disponível, quais penalidades mais afetam o custo e quanto se ganha ao
+prolongar a busca. Propomos uma estratégia reativa para a busca adaptativa
+em vizinhança ampla (ALNS). Recalculamos a probabilidade de escolher cada
+operador pela pontuação média de todas as candidatas que ele ajudou a
+gerar, independentemente da decisão de aceitá-las. Comparamos o ALNS com um algoritmo
+genético de chaves aleatórias enviesadas (BRKGA). No diagnóstico do
+ITC-2007, ambos encontraram grades factíveis nas 21 instâncias em até
+180~s por busca. O ALNS teve menor custo em todas, com diferença mediana
+de 245 pontos na soma ponderada das penalidades. Nos cursos de Computação
+da Universidade Federal do Espírito Santo (UFES), o ALNS entregou grades
+factíveis nas 480 buscas de 180~s e o BRKGA, em 440. Identificamos no
+ITC e na UFES escolhas iniciais do decodificador que impedem completar
+a grade. No piloto da UFES (seis instâncias de treino, três buscas
 por método e instância), o custo caiu entre 180 e 480~s em 18/18 buscas do
 BRKGA e 7/18 do ALNS. O ALNS terminou com menor custo nos 18 pares.
 \keywords{Tabela-horário universitária \and Busca adaptativa \and Chaves aleatórias
@@ -116,16 +113,17 @@ grade da Universidade da Cidade do Cabo e consultaram os responsáveis pelo
 curso. Na UFES, Lima et al.~\cite{lima:24} compararam grades da busca adaptativa
 em vizinhança ampla (ALNS) com grades manuais e de uma heurística construtiva.
 
-O custo final, por si só, não revela quando surge a primeira grade factível
-nem quanto ela melhora. Acompanhamos essas duas etapas e, em Vitória,
-comparamos as soluções com as grades institucionais reconstruídas.
+O custo final pouco revela sobre as decisões que levaram à grade. No
+ALNS, por exemplo, como avaliar um operador cuja candidata foi rejeitada?
+Kiefer, Hartl e Schnell~\cite{kiefer:17} premiam os operadores conforme
+o resultado da iteração. Propomos separar a decisão de aceitar a candidata
+da avaliação dos operadores. A pontuação de cada candidata, mesmo rejeitada,
+influencia os próximos sorteios de remoção e reparo.
 
-Propomos uma variante do ALNS de Kiefer, Hartl e Schnell~\cite{kiefer:17}.
-Nossa estratégia reativa seleciona os operadores de remoção e reparo pela
-pontuação média das candidatas, inclusive as rejeitadas. Comparamos o
-ALNS reativo com o algoritmo genético de chaves aleatórias enviesadas
-(BRKGA)~\cite{goncalves:11} de uma chave por aula. Uma análise secundária
-compara o BRKGA de uma e de duas chaves no ITC.
+Comparamos o ALNS reativo com o algoritmo genético de chaves aleatórias
+enviesadas (BRKGA)~\cite{goncalves:11} de uma chave por aula. Examinamos
+quais escolhas impedem completar uma grade, comparamos uma e duas chaves
+no ITC e usamos grades institucionais reconstruídas nos dois campi da UFES.
 
 \section{Descrição do Problema}
 \label{sec:problema}
@@ -330,20 +328,17 @@ Na UFES, definiremos no treino um limite de tempo comum ao ALNS e ao
 BRKGA de uma chave para as 120 buscas. As seis instâncias reservadas já
 participaram de coletas e ALG\_20252 integrou a seleção histórica do ALNS.
 
-Por método e instância, informaremos cobertura, entregas nas dez buscas
-previstas, falhas técnicas, interrupções e buscas concluídas sem grade.
-Para custos factíveis, relataremos tamanho da amostra, média, mediana,
-desvio padrão amostral e extremos. Em cada problema, só aplicaremos testes
-se as dez buscas de cada método em cada instância terminarem com grade
-factível no prazo. Caso contrário, a análise será descritiva.
+Por método e instância, relataremos cobertura, entregas em dez buscas,
+falhas, interrupções e buscas concluídas sem grade. Para custos factíveis,
+informaremos tamanho da amostra, média, mediana, desvio padrão amostral e
+extremos. Em cada problema, a análise será descritiva se alguma busca
+não terminar com grade factível no prazo.
 
-A unidade de análise será a instância, com o custo médio das dez buscas
-por método. Adotaremos nível de significância de 5\%. Na UFES, usaremos
-o teste pareado de Wilcoxon, quando aplicável. No ITC, usaremos o teste
-de Friedman para as três versões e a correção de Holm~\cite{derrac:11}
-para dois contrastes pareados. O principal compara o ALNS reativo ao
-BRKGA de uma chave. O secundário compara as versões do BRKGA com uma e
-duas chaves.
+Testaremos as médias por instância (dez buscas) com significância de 5\%.
+Usaremos Wilcoxon pareado na UFES, quando aplicável, e Friedman nas três
+versões do ITC. Aplicaremos Holm~\cite{derrac:11} a dois contrastes
+pareados no ITC. Compararemos o BRKGA de uma chave com o ALNS reativo
+(principal) e com o BRKGA de duas chaves (secundário).
 
 \subsection{Calibração e sintonia dos algoritmos}
 
@@ -531,51 +526,71 @@ instâncias e mediana positiva entre as seis medianas. Nenhuma atingiu
 \input{resultados_itc_pt}
 \input{resultados_ufes_pt}
 
+% Diagnóstico local do decodificador: tests/itc2007/test_comp05.py e
+% docs/campanha_iccsa/03-sintonia-itc.md. As testemunhas não integram a coleta da VIX.
+\subsection{Limitações de factibilidade do decodificador do BRKGA}
+\label{sec:bloqueios}
+
+O decodificador mantém as alocações anteriores. Nos dois casos a seguir,
+essa regra impede completar a grade com a configuração usada.
+
+\textbf{ITC, \texttt{comp05}.} Seis disciplinas em conflito duas a duas
+exigem 16 aulas nos únicos 16 períodos disponíveis. Só \texttt{Bibgra}
+pode usar o quinto e o sexto períodos do terceiro dia e precisa de ambos.
+O decodificador começa por \texttt{Bibgra} ou \texttt{BibgraCS}, alocando
+três aulas seguidas de cada uma. Com uma chave e $L=2$, as aulas de cada
+disciplina seguem a ordem das chaves. As posições na lista só podem seguir 111,
+112, 122 ou 222. Das 16 combinações por ordem das disciplinas, três
+contrariam o desempate inicial pela menor chave. Enumeramos localmente
+os $2\times13=26$ inícios possíveis. Em 25 deles, \texttt{Bibgra} não
+ocupou nenhum dos dois períodos e, no restante, ocupou só um. Obtivemos
+grades factíveis com uma chave e $L=3$ e com duas chaves e $L=2$.
+
+\textbf{UFES, ALG\_20262.} Vinte aulas noturnas com mais de 40 alunos
+exigiam os dez horários de cada sala de 70 lugares (S1 e S4). Os dois
+encontros fixos de ALGONUM (32 alunos) precisavam usar S9 (40 lugares).
+No primeiro, as três salas empatavam em custo. O desempate por código
+deixava só S1 e S4 na lista de tamanho dois. Qualquer chave ocupava uma
+sala grande, restando no máximo 19 horários para vinte aulas. A inicial
+do ALNS já usava S9. Em ALG\_20252, de mesmo porte
+(Tabela~\ref{tab:instancias-ufes}), só 18 aulas exigiam salas grandes
+e o BRKGA completou as 40 grades.
+
 \subsection{Discussão e limitações}
 \label{sec:discussao}
 
-Comparar apenas custos factíveis excluiria as oito finalistas do BRKGA
-de uma chave em \texttt{comp05}. O tamanho da lista variou junto com outros parâmetros
-(Tabela~\ref{tab:perfis}), impedindo isolar seu efeito. Em Alegre, em 2026/2,
-a lista de duas opções excluiu S9 desde a primeira aula.
+Após o bloqueio em \texttt{comp05}, repetiremos a sintonia e a seleção
+só do BRKGA de uma chave, elevando de 2 para 3 o mínimo da lista
+($3\leq L\leq 8$). A sintonia prevê até 600 buscas
+extras de 78~s, o que afeta ambos os contrastes. A versão de duas chaves mantém
+$2\leq L\leq 8$ e aguarda a seleção. Só ela admite a população anterior de 30.
 
-Para a coordenação, o valor de esperar depende da grade disponível. Em
-Vitória, em 2025/1, as três buscas do BRKGA melhoraram nos dois minutos
-finais do piloto, mas a diferença mediana a favor do ALNS caiu apenas de
-195 para 190 pontos. Na coleta histórica, o BRKGA reduziu as janelas
-docentes e usou mais salas por disciplina que as grades institucionais.
-Os pesos quantificam essa troca. Para avaliar se ela atende a docentes e
-alunos, é preciso ouvi-los.
+Em Vitória, em 2025/1, o BRKGA melhorou nas três buscas nos dois minutos
+finais do piloto, mas a diferença mediana a favor do ALNS só caiu de 195
+para 190 pontos. A coordenação precisa ponderar esse ganho e o custo de
+esperar. A preferência por menos janelas ou menos trocas de sala também
+requer ouvir docentes e estudantes.
 
 Comparamos métodos completos. O ALNS partiu de uma grade factível e o
 BRKGA construiu cada grade. Na UFES, a seleção usou 180~s por busca
-no ALNS e 600~s no BRKGA. Medir o efeito da regra reativa exige variar
-apenas essa regra~\cite{turkes:21}.
-
-No ITC, repetiremos a sintonia e a seleção apenas do BRKGA de uma chave,
-elevando de 2 para 3 o tamanho mínimo da lista restrita de candidatos
-($3\leq L\leq 8$). A nova sintonia prevê até 600 buscas de 78~s cada.
-Esse esforço adicional afeta a interpretação dos dois contrastes. A versão
-de duas chaves mantém $2\leq L\leq 8$ e aguarda o resultado da seleção. Só sua faixa de população
-inclui os 30 indivíduos usados anteriormente. Na UFES, faltam os perfis finais.
+no ALNS e 600~s no BRKGA. Ainda faltam os perfis finais. Medir o efeito
+da estratégia reativa exige variar apenas essa regra~\cite{turkes:21}.
 
 \section{Conclusões}
 
-Antes da matrícula, a coordenação precisa de uma grade factível. Em Alegre,
-a escolha inicial da sala impediu o BRKGA de completar 40 grades. Em
-Vitória, o método reduziu as janelas docentes frente às grades institucionais,
-mas usou mais salas por disciplina.
+A estratégia proposta usa a qualidade de todas as candidatas para orientar
+a escolha dos operadores, inclusive quando a grade atual é mantida.
+Nas coletas de 180~s por busca, o ALNS reativo teve menor custo nas
+21 instâncias do ITC e em 439 dos 440 pares factíveis da UFES. Nos dois
+campi, os métodos produziram grades de menor custo que as reconstruídas.
+Em Vitória, o BRKGA reduziu as janelas docentes, mas usou mais salas.
 
-Nas coletas históricas de 180~s por busca, o ALNS reativo teve menor custo
-nas 21 instâncias do ITC e em 439 dos 440 pares factíveis da UFES. No ITC,
-duas chaves reduziram o custo do BRKGA em 99 de 126 pares (redução mediana de
-5,34\%). No treino a 78~s, a primeira colocada de uma chave não entregou
-grade nas cinco buscas de \texttt{comp05}.
-
-No piloto da UFES, de 180 a 480~s o custo caiu em 18 de 18 buscas do
-BRKGA e em 7 de 18 do ALNS. Mesmo com ganhos medianos de 1,29\% a
-10\% no BRKGA, o ALNS manteve o menor custo nos 18 pares. As 330
-buscas nas instâncias reservadas seguem pendentes.
+No ITC, duas chaves reduziram o custo em 99 de 126 pares. Em
+\texttt{comp05} e ALG\_20262, prolongar a busca com as configurações
+bloqueadas não permitiria completar a grade. No piloto da UFES,
+o custo caiu de 180 a 480~s nas 18 buscas do BRKGA
+e em 7 das 18 do ALNS. O ALNS manteve o menor custo nos 18 pares.
+As 330 buscas nas instâncias reservadas seguem pendentes.
 
 \begin{credits}
 \subsubsection{Financiamento.}
