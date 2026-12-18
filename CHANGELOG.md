@@ -13,6 +13,15 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 18/12/2026 — Escolha da campanha e do prazo antes dos testes oficiais
+
+O autor aprovou comparar quatro elites no treino UFES a 480 s. A fila exige que
+ALNS e BRKGA favoreçam a mesma campanha antes de avaliar o prazo de 480, 720 ou
+960 s em um lote independente. A avaliação ITC passa a conferir as seleções
+originais de ALNS e duas chaves e a seleção revisada de uma chave pelos recibos.
+As 330 buscas oficiais usam os cinco planos congelados após essas decisões.
+[Protocolo e execução](docs/campanha_iccsa/04-avaliacao.md#continuação-na-vix).
+
 ## 17/12/2026 — Artigo do ICCSA 2027 no COA
 
 O autor escolheu o workshop [Computational Optimization and Applications](https://iccsa.org/workshops)

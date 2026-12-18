@@ -1,0 +1,223 @@
+{
+  "maquina": "Brisingr",
+  "data": "2026-12-18",
+  "sementes": [
+    76384101,
+    76384102,
+    76384103,
+    76384104,
+    76384105,
+    76384106,
+    76384107,
+    76384108,
+    76384109,
+    76384110,
+    76384201,
+    76384202,
+    76384203
+  ],
+  "sementes_sha256": "0686600ec9cdaa15439cc8f7979b6ffe968c3499085b29f43a7fe41ee6c90484",
+  "colisoes": 0,
+  "checkout": {
+    "arquivos": 3587,
+    "registros": 6521,
+    "registros_busca": 6121,
+    "csv_irace": 3,
+    "linhas_csv_irace": 432,
+    "sementes_sha256": "0686600ec9cdaa15439cc8f7979b6ffe968c3499085b29f43a7fe41ee6c90484",
+    "colisoes": 0,
+    "escopo": "Planos UFES versionados e acervos ALNS/BRKGA presentes nesta raiz."
+  },
+  "entrega_professor": {
+    "json_toml": 5371,
+    "csv_com_semente": 7,
+    "linhas_csv": 14276,
+    "registros_sqlite": 5275,
+    "sqlite": 5275,
+    "rdata": 5
+  },
+  "acervos_conferidos": {
+    "Problema-de-Tabela-Horario": {
+      "json_toml": 10889,
+      "csv_com_semente": 52,
+      "linhas_csv": 125811,
+      "registros_sqlite": 11621,
+      "sqlite": 7019,
+      "rdata": 20
+    },
+    "worktree/brkga-api-hibrida": {
+      "json_toml": 288,
+      "registros_sqlite": 180,
+      "sqlite": 180
+    },
+    "worktree/brkga-coleta": {
+      "json_toml": 44,
+      "csv_com_semente": 8,
+      "linhas_csv": 6948,
+      "registros_sqlite": 244,
+      "sqlite": 1
+    },
+    "worktree/construtivos-treino-100": {
+      "json_toml": 100,
+      "registros_sqlite": 1632,
+      "sqlite": 33,
+      "csv_com_semente": 2,
+      "linhas_csv": 1616
+    },
+    "worktree/milp-referencia-b045f9a": {
+      "json_toml": 55
+    },
+    "../brkga_api_uma_chave_r02_vix_180s_5sementes": {
+      "csv_com_semente": 1,
+      "linhas_csv": 60,
+      "json_toml": 84,
+      "registros_sqlite": 60,
+      "sqlite": 60
+    },
+    "../brkga_api_uma_chave_vix_5dias_600s_treino_3x3": {
+      "json_toml": 640,
+      "registros_sqlite": 1397,
+      "sqlite": 598,
+      "csv_com_semente": 4,
+      "linhas_csv": 2978,
+      "rdata": 2
+    },
+    "../resultados_vix_5dias_20261123_172012": {
+      "json_toml": 2299,
+      "registros_sqlite": 3065,
+      "sqlite": 2266,
+      "csv_com_semente": 1,
+      "linhas_csv": 800,
+      "rdata": 1
+    }
+  },
+  "zips": [
+    {
+      "origens": [
+        "Problema-de-Tabela-Horario/outputs/acervo/itc/legacy/alns/irace/orcamentos_360_720_1440_2880_s101_211_307_anterior.zip"
+      ],
+      "sha256": "0b655a230165521169c5ce8b6959cfca64337beed75d6b3b2fb604dfe8c18acf",
+      "csv_com_semente": 1,
+      "linhas_csv": 84,
+      "arquivos_crc": 19,
+      "rdata": 2,
+      "json_toml": 8,
+      "registros_sqlite": 126,
+      "sqlite": 1
+    },
+    {
+      "origens": [
+        "Problema-de-Tabela-Horario/dados_iccsa_vix.zip"
+      ],
+      "sha256": "815c4049f771f2f515baa02d87547b1e4c454ca4ef79c99dcba97e008feb9b49",
+      "json_toml": 4,
+      "arquivos_crc": 4
+    },
+    {
+      "origens": [
+        "Problema-de-Tabela-Horario/professor_14dias_entrega.zip"
+      ],
+      "sha256": "2fa0fe64ed1eff0e7fbb5651bbbfc98bbb911f9efa532583f6aa52d868bad5b3",
+      "arquivos_crc": 16390,
+      "json_toml": 5371,
+      "csv_com_semente": 7,
+      "linhas_csv": 14276,
+      "registros_sqlite": 5275,
+      "sqlite": 5275,
+      "rdata": 5
+    },
+    {
+      "origens": [
+        "worktree/brkga-api-hibrida/outputs/acervo/ufes/alns_legado_r03_c374.zip"
+      ],
+      "sha256": "99a905832d79e8761719969dd3066020dadcd904ee67fda367a992e8016ea75a",
+      "json_toml": 140,
+      "arquivos_crc": 140
+    },
+    {
+      "origens": [
+        "worktree/brkga-api-hibrida/outputs/documentacao/acervo/guias_originais.zip"
+      ],
+      "sha256": "19d4824a7605ac4c4bf79abd78094a43b3d53cd5abc698b8feea59fcd05121f7",
+      "arquivos_crc": 17,
+      "json_toml": 5
+    },
+    {
+      "origens": [
+        "worktree/brkga-api-hibrida/outputs/graficos/graficos_trabalho.zip"
+      ],
+      "sha256": "87c83eb71f147210c13d37d3ff95164aabbfa7941f624362bcc2d6a9f2acca23",
+      "json_toml": 1,
+      "arquivos_crc": 19
+    },
+    {
+      "origens": [
+        "worktree/brkga-coleta/outputs/acervo/ufes/apoio_tmp.zip",
+        "worktree/construtivos-treino-100/outputs/acervo/ufes/apoio_tmp.zip"
+      ],
+      "sha256": "656d1cd72d1969ba9bfbd7976b41bbe7079eac945d4e24be73cf66be3867a6f3",
+      "arquivos_crc": 113,
+      "json_toml": 2,
+      "csv_com_semente": 22,
+      "linhas_csv": 24171
+    },
+    {
+      "origens": [
+        "worktree/brkga-coleta/outputs/acervo/ufes/irace_final_vix_01.zip",
+        "worktree/construtivos-treino-100/outputs/acervo/ufes/irace_final_vix_01.zip"
+      ],
+      "sha256": "6f77a691b8efc98b8338d3c43f8e06a6a53165bc2868c726c55dc5c30280d207",
+      "json_toml": 62,
+      "arquivos_crc": 272,
+      "csv_com_semente": 21,
+      "linhas_csv": 24001,
+      "rdata": 10
+    },
+    {
+      "origens": [
+        "worktree/brkga-coleta/outputs/acervo/ufes/piloto_740_4inst_20260919_000406.zip",
+        "worktree/construtivos-treino-100/outputs/acervo/ufes/piloto_740_4inst_20260919_000406.zip"
+      ],
+      "sha256": "b6efe00371beb80f75f70082d97c94f32332c54935295744cf958d1b6460e175",
+      "json_toml": 19,
+      "arquivos_crc": 185,
+      "rdata": 1
+    },
+    {
+      "origens": [
+        "git:b61149162cff9633ea3c0cdd5da699d577a940b6:comparacao_alns_brkga_vix_18h.zip"
+      ],
+      "sha256": "0de1049a85fd36dade8e09c07e15ebcd49eda064afa3b3f58bf0a2e5547802f5",
+      "arquivos_crc": 791,
+      "json_toml": 416,
+      "csv_com_semente": 1,
+      "linhas_csv": 360,
+      "registros_sqlite": 360,
+      "sqlite": 360
+    },
+    {
+      "origens": [
+        "git:b61149162cff9633ea3c0cdd5da699d577a940b6:comparacao_alns_brkga_vix_48h.zip"
+      ],
+      "sha256": "5cb02a54f443d08fa6356161bd637b9bbc3cf2a073e66ec45141f40d0fc4a684",
+      "arquivos_crc": 1991,
+      "json_toml": 1016,
+      "csv_com_semente": 1,
+      "linhas_csv": 960,
+      "registros_sqlite": 960,
+      "sqlite": 960
+    },
+    {
+      "origens": [
+        "git:b61149162cff9633ea3c0cdd5da699d577a940b6:sintonia_irace_ufes_vix_essencial.zip"
+      ],
+      "sha256": "7981f21cd67ddafca2cb387f85017c9e02b8fbb452f8e8783a6e908c6243f2d8",
+      "arquivos_crc": 9,
+      "json_toml": 4,
+      "rdata": 4
+    }
+  ],
+  "rodadas_irace": 32,
+  "sementes_em_rdata": 14195,
+  "escopo": "Acervos disponíveis na Brisingr, quatro worktrees, entregas expandidas e pacotes locais e do inventário anterior. Inclui SQLite e sorteios do irace."
+}

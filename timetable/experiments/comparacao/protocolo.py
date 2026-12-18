@@ -369,7 +369,21 @@ def conferir_origem(plano: dict, codigo: dict) -> None:
 
         if campo != "selecao_origem":
             raise ValueError("A origem de elites ICCSA exige a avaliação final UFES")
+        if ref.get("estudo") == "origens_e_prazo":
+            from .final_treino_ufes_iccsa import conferir_origem as conferir_treino_ufes
+
+            if plano["etapa"] != "avaliacao_final" or plano["problema"] != "ufes":
+                raise ValueError("A decisão de treino da UFES exige avaliação final UFES")
+            conferir_treino_ufes(plano, raiz_dados(), codigo)
+            return
         conferir_origem_ufes_iccsa(plano, raiz_dados(), codigo)
+        return
+    if ref.get("tipo") == "selecoes_iccsa_itc":
+        from .avaliacao_itc_iccsa import conferir_origem_itc_iccsa
+
+        if plano["etapa"] != "avaliacao_final" or plano["problema"] != "itc2007_cbctt":
+            raise ValueError("A origem das três seleções ICCSA exige avaliação final ITC")
+        conferir_origem_itc_iccsa(plano, raiz_dados(), codigo)
         return
     pasta = Path(ref["pasta"])
     if not pasta.is_absolute():

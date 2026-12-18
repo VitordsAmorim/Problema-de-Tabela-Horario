@@ -38,8 +38,8 @@ def _medias_completas(medias: dict[str, list[float | None]]) -> TypeGuard[dict[s
     return all(fo is not None for serie in medias.values() for fo in serie)
 
 
-def resumir(pasta: Path) -> dict:
-    m, linhas = resultados(pasta)
+def resumo_resultados(m: dict, linhas: list[dict]) -> dict:
+    """Calcula a classificação pelos recibos, sem alterar sua campanha de origem."""
     p = m["plano"]
     cfgs = [c["id"] for c in p["configuracoes"]]
     grupos = []
@@ -128,6 +128,13 @@ def resumir(pasta: Path) -> dict:
         resumo["uso"] = "avaliacao_configuracao_congelada"
         resumo["vencedor_sem_empate"] = None
         resumo["configuracao_congelada"] = "selecionado"
+    return resumo
+
+
+def resumir(pasta: Path) -> dict:
+    m, linhas = resultados(pasta)
+    p = m["plano"]
+    resumo = resumo_resultados(m, linhas)
     gravar(pasta / "resumo.json", resumo)
     pontos = []
     for linha in linhas:
