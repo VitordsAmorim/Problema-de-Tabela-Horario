@@ -148,44 +148,6 @@ def busca(base, pasta, metodo, nome, seed, parametros, segundos, fase, identific
     return produto(pasta, [protocolo, item["sha256"], nome, seed, segundos, parametros, horizonte], executar)
 
 
-def _resolver_milp(base, nome, solver, limite, papel, destino, emissor):
-    from timetable.experiments.cplex import executar, linha_csv
-    from timetable.experiments.milp_supervisao import RelogioResolucao
-    from timetable.solver.cplex.ufes.busca import ParametrosCPLEX
-
-    item, arq = referencia(base, nome)
-    registro = executar(instancia(nome), parametros=ParametrosCPLEX(tempo_max_s=limite),
-                        codigo=codigo(), destino=destino, run_id="milp", referencia=arq,
-                        seed_referencia=item["seed"], solver=solver, protocolo={"papel": papel},
-                        relogio=RelogioResolucao(emissor, limite))
-    if registro["execucao_status"] != "concluida" or not registro["orcamento"]["orcamento_completo"]:
-        raise RuntimeError(f"{solver} em {nome}: {registro['status']}")
-    conferir_grade(registro, nome)
-    linha = linha_csv(registro)
-    linha["registro"] = (destino / nome / "milp.json").relative_to(RAIZ).as_posix()
-    gravar(destino / "medicao.json", linha)
-
-
-def milp(base, nome, solver, limite, papel="base"):
-    from timetable.experiments.milp_supervisao import supervisionar
-
-    if solver not in PLANO["solvers"]:
-        raise ValueError(solver)
-    if nome in PLANO["reservadas"] and not (base / "congelamento.json").is_file():
-        raise ValueError("Bloco reservado fechado.")
-    item, _ = referencia(base, nome)
-
-    def tarefa(destino):
-        codigo_saida = supervisionar(_resolver_milp, (base, nome, solver, limite, papel, destino),
-                                     limite)
-        if codigo_saida:
-            raise RuntimeError(f"{solver} em {nome}: processo terminou com código {codigo_saida}")
-        return ler(destino / "medicao.json")
-
-    return produto(base / "milp" / papel / nome / solver,
-                   [nome, solver, limite, papel, item["sha256"]], tarefa)
-
-
 def manual(nome):
     from timetable.experiments.referencia_ufes.manual_txt import avaliar_manual_txt
 

@@ -19,11 +19,8 @@ if [[ ! -x .venv/bin/python ]]; then
     fi
 fi
 .venv/bin/python -c 'import sys; assert sys.version_info[:3] == (3,11,9), sys.version'
-.venv/bin/python -m pip install -r requirements-lock.txt -r config/ufes/requirements-cplex-lock.txt
+.venv/bin/python -m pip install -r requirements-lock.txt
 .venv/bin/python -m pip check
-if [[ -n ${CPLEX_STUDIO_DIR222:-} ]]; then
-    .venv/bin/docplex config --upgrade "$CPLEX_STUDIO_DIR222"
-fi
 if [[ -x /opt/R/4.6.1/bin/Rscript ]]; then
     ln -sf /opt/R/4.6.1/bin/Rscript .venv/bin/Rscript
 fi

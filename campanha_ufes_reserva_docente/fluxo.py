@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import statistics
 
-from comum import METODOS, PLANO, REFERENCIAS, TOY, gravar, ler
-from execucoes import busca, estudo, inicial, milp
+from comum import METODOS, PLANO, REFERENCIAS, gravar, ler
+from execucoes import busca, estudo, inicial
 from selecao import confirmar, sintonizar
 
 
@@ -56,22 +56,6 @@ def avaliar(base):
     gravar(base / "finais.json", tabela)
 
 
-def referencias_exatas(base):
-    inicial(base, TOY)
-    nomes = [TOY, *PLANO["treino"], *PLANO["reservadas"]]
-    resultados = [milp(base, n, s, PLANO["milp_s"]) for n in nomes for s in PLANO["solvers"]]
-    # Prioridade fixa por lacuna de prova do HiGHS. Não alimenta seleção ou metaheurísticas.
-    candidatos = [r for r in resultados if r["solver"] == "highs"
-                  and r["motivo_parada"] == "tempo" and not r["otimo_comprovado"]]
-    def prioridade(r):
-        gap = r.get("gap_relativo")
-        return (gap is not None, -(gap or 0), r["instancia"])
-    for r in sorted(candidatos, key=prioridade)[:PLANO["max_complementares"]]:
-        resultados.append(milp(base, r["instancia"], "highs", PLANO["milp_complementar_s"],
-                               "complementar"))
-    gravar(base / "milp.json", resultados)
-
-
 def executar_etapa(base, etapa):
     if etapa == "iniciais":
         preparar_treino(base)
@@ -83,8 +67,6 @@ def executar_etapa(base, etapa):
         confirmar(base)
     elif etapa == "finais":
         avaliar(base)
-    elif etapa == "milp":
-        referencias_exatas(base)
     elif etapa == "publicacao":
         from relatorio import publicacao
         return publicacao(base)

@@ -100,7 +100,7 @@ def identidade_host():
     return {"maquina": platform.node(), "sistema": platform.platform(),
             "python": platform.python_version(), "cpu": platform.processor(),
             "hashseed": os.environ.get("PYTHONHASHSEED"), "api": conferir_binario()[1]["sha256"],
-            "pacotes": {n: version(n) for n in ("cplex", "docplex", "highspy", "numpy")}}
+            "pacotes": {"numpy": version("numpy")}}
 
 
 @contextmanager
@@ -136,7 +136,7 @@ def produto(pasta, pedido, executar):
     resultado = tentativa / "resultado.json"
     gravar(resultado, dados)
     evidencias = {p.relative_to(pasta).as_posix(): hash_arq(p) for p in tentativa.rglob("*")
-                  if p.is_file() and p.name in {"melhor.json", "colecao.sqlite3", "medicao.json"}}
+                  if p.is_file() and p.name in {"melhor.json", "colecao.sqlite3"}}
     gravar(recibo, {"chave": chave, "evidencias": evidencias, "pedido": pedido, "arquivo": str(resultado.relative_to(pasta)),
                     "sha256": hash_arq(resultado)})
     return ler(resultado)

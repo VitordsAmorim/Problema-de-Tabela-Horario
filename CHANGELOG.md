@@ -13,6 +13,15 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 18/12/2026 — Campanha UFES com reserva docente concentrada em ALNS e BRKGA
+
+O autor dispensou novas execuções de CPLEX e HiGHS no computador da UFES em razão
+dos certificados já obtidos. A campanha de reserva docente passa da avaliação pareada
+diretamente à publicação. O preparo, o diagnóstico e as tabelas dessa coleta passam
+a depender apenas dos resultados das metaheurísticas e das referências manuais.
+O planejamento detalha as horas de busca para cada um dos três tempos finais.
+[Protocolo e estimativa](campanha_ufes_reserva_docente/README.md#estimativa-de-duração).
+
 ## 17/12/2026 — Artigo do ICCSA 2027 no COA
 
 O autor escolheu o workshop [Computational Optimization and Applications](https://iccsa.org/workshops)

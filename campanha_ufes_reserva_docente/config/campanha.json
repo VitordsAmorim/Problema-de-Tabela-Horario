@@ -68,13 +68,6 @@
   ],
   "ganho_percentual": 5,
   "min_instancias_ganho": 2,
-  "solvers": [
-    "cplex",
-    "highs"
-  ],
-  "milp_s": 3600,
-  "milp_complementar_s": 10800,
-  "max_complementares": 2,
   "seeds_irace": {
     "alns": [
       1946280011,

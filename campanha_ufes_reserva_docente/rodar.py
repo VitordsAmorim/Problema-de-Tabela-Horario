@@ -10,7 +10,7 @@ from pathlib import Path
 from comum import (PLANO, RAIZ, SAIDA, ambiente, codigo, gravar, hash_arq,
                    identidade_host, ler, trancar, vigiar)
 
-ETAPAS = ("iniciais", "piloto", "alns", "brkga", "confirmacao", "finais", "milp", "publicacao")
+ETAPAS = ("iniciais", "piloto", "alns", "brkga", "confirmacao", "finais", "publicacao")
 
 
 def evidencias(etapa):
@@ -20,8 +20,7 @@ def evidencias(etapa):
         nomes = [f"selecao/{etapa}/{n}.json" for n in ("ranking", "finalistas")]
     else:
         nomes = [{"piloto": "calibracao.json", "confirmacao": "congelamento.json",
-                  "finais": "finais.json", "milp": "milp.json",
-                  "publicacao": "pacote.json"}[etapa]]
+                  "finais": "finais.json", "publicacao": "pacote.json"}[etapa]]
     return {n: hash_arq(SAIDA / n) for n in nomes}
 
 
@@ -98,7 +97,7 @@ def main():
     if args.comando == "conferir":
         from ambiente import conferir
         conferir()
-        print("Pacote, instâncias, versões, solvers, orçamento do irace e API C++ conferidos.")
+        print("Pacote, instâncias, versões, orçamento do irace e API C++ conferidos.")
     elif args.comando == "_etapa":
         from fluxo import executar_etapa
         fase = ler(SAIDA / "estado.json")["etapas"][args.etapa]

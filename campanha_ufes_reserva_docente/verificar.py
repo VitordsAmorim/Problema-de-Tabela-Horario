@@ -15,8 +15,6 @@ def verificar_regra(pasta):
     from timetable.problems.ufes.domain.slots import Periodo
     from timetable.problems.ufes.solution.operacoes import alocar, desalocar
     from timetable.problems.ufes.solution.solucao import Alocacao, Solucao
-    from timetable.solver.cplex.ufes import busca, highs
-    from timetable.solver.cplex.ufes.modelo import construir
 
     texto = (RAIZ / "data/instances/ufes/toy_UFES.ctt").read_text(encoding="utf-8")
     entrada = pasta / "didatica.txt"
@@ -88,29 +86,7 @@ PESOS:
         alocar(s, ctx.problema, aula, Periodo(0, h), salas[sala], aula.professores[0])
     av = ctx.avaliador.avaliar(s)
     assert av.hard_ok and av.soft_penalidades["janelas_professor"] == 1
-    modelo = construir(ctx)
-    try:
-        # Obriga a mesma grade manual no MILP e compara cada componente no extrator canônico.
-        for aid, op in s.alocacoes.items():
-            j = modelo.candidatos[aid].index((op.periodo, op.recurso, op.professor))
-            modelo.modelo.add_constraint(modelo.variaveis[aid, j] == 1)
-        sol = modelo.modelo.solve()
-        assert sol is not None and modelo.extrair(sol)[1].soft_custos == av.soft_custos
-    finally:
-        modelo.modelo.end()
-    for outra in (c, d):
-        modelo = construir(ctx)
-        try:
-            for aula, sala in ((a, "s1"), (outra, "s2")):
-                j = modelo.candidatos[aula.id_aula].index((p, salas[sala], aula.professores[0]))
-                modelo.modelo.add_constraint(modelo.variaveis[aula.id_aula, j] == 1)
-            assert modelo.modelo.solve() is None, "O MILP permitiu conflito docente."
-        finally:
-            modelo.modelo.end()
-    for motor in (busca, highs):
-        res = motor.buscar(ctx, parametros=busca.ParametrosCPLEX(tempo_max_s=10))
-        assert res["status"] == "otimo_comprovado" and res["avaliacao"].hard_ok
-    print("Reserva contra titular e reserva, titularidade, desalocação, FO e MILP verificados.")
+    print("Reserva contra titular e reserva, titularidade, desalocação e FO verificadas.")
 
 
 def verificar_selecao():
@@ -141,7 +117,7 @@ def verificar_selecao():
 def main():
     ambiente()
     codigo()
-    from execucoes import busca, conferir_grade, inicial, manual, milp
+    from execucoes import busca, conferir_grade, inicial, manual
     from comum import gravar
     from timetable.experiments.registros import ler_registro
     from timetable.solver.brkga.compilar_api import DESTINO, compilar, conferir_binario
@@ -159,7 +135,7 @@ def main():
         base = Path(tmp)
         verificar_regra(base)
         inicial(base, TOY)
-        finais, milps = [], []
+        finais = []
         for metodo in METODOS:
             args = (base, base / metodo, metodo, TOY, 33, REFERENCIAS[metodo]["parametros"],
                     6, "piloto", "controle")
@@ -170,12 +146,6 @@ def main():
             conferir_grade(ler_registro(RAIZ / r["registro"]), TOY)
             assert busca(*args) == r
             finais.append(r)
-        if "--milp" in sys.argv or "--publicacao" in sys.argv:
-            for solver in PLANO["solvers"]:
-                linha = milp(base, TOY, solver, 8)
-                milps.append(linha)
-                assert linha["orcamento_completo"]
-                print(solver, linha["status"], linha["fo"], linha["limite_inferior"])
         if "--irace" in sys.argv:
             from selecao import cenario
             for metodo in METODOS:
@@ -203,7 +173,6 @@ def main():
             gravar(base / "congelamento.json", cfg)
             gravar(base / "estado.json", {"finalidade": "diagnóstico de publicação"})
             gravar(base / "finais.json", finais)
-            gravar(base / "milp.json", milps)
             with patch.dict(PLANO, {"treino": [], "reservadas": [TOY], "seeds_finais": [33],
                                     "metadados_reservadas": {}, "seeds_irace": {m: [1] for m in METODOS}}):
                 res = publicacao(base)
@@ -213,6 +182,7 @@ def main():
                     for nome in ["rascunho_pt.pdf", "dissertacao-vitor_amorim.pdf", "execucoes.csv"])
             livro = load_workbook(base / "entrega/resultados_ufes.xlsx", read_only=True)
             assert sum(1 for _ in livro["execucoes"].values) == 3
+            assert "milp" not in livro.sheetnames
             livro.close()
             print("Publicação Toy verificada: Excel, CSV, dois PDFs e ZIP íntegro.")
         print("Toy concluída nos dois motores; leitura, reavaliação e retomada verificadas.")

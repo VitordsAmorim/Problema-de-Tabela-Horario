@@ -11,7 +11,7 @@ import subprocess
 import tarfile
 import zipfile
 
-from comum import METODOS, PLANO, RAIZ, TOY, codigo, gravar, hash_arq, ler
+from comum import METODOS, PLANO, RAIZ, codigo, gravar, hash_arq, ler
 from execucoes import conferir_grade, manual
 from timetable.experiments.registros import ler_registro
 
@@ -39,12 +39,9 @@ def wilcoxon(dif):
                / len(totais))
 
 
-def estatisticas(finais, milps, manuais):
+def estatisticas(finais, manuais):
     resumo, testes = [], []
     for n in PLANO["reservadas"]:
-        limites = [r["limite_inferior"] for r in milps if r["instancia"] == n
-                   and r.get("limite_inferior") is not None]
-        li = max(limites, default=None)
         manual_fo = next(r["fo"] for r in manuais if r["instancia"] == n)
         pares = {}
         for m in METODOS:
@@ -54,15 +51,10 @@ def estatisticas(finais, milps, manuais):
                 raise ValueError(f"Bloco final incompleto ou duplicado: {n}, {m}")
             pares[m] = obs
             vals = [v for v in obs.values() if v is not None]
-            melhor = min(vals, default=None)
-            if melhor is not None and li is not None and li > melhor + 1e-5:
-                raise ValueError(f"Limite inferior incompatível com a incumbente em {n}")
             resumo.append({"instancia": n, "metodo": m, "factiveis": len(vals),
                            "total": len(grupo), "media_factiveis": statistics.mean(vals) if vals else None,
                            "desvio_amostral": statistics.stdev(vals) if len(vals) > 1 else None,
-                           "melhor": melhor, "pior": max(vals, default=None), "limite_inferior": li,
-                           "gap_melhor_pct_sobre_li": (100 * (melhor - li) / abs(li)
-                                                       if li and melhor is not None else None),
+                           "melhor": min(vals, default=None), "pior": max(vals, default=None),
                            "manual": manual_fo})
         dif = [pares["alns"][s] - pares["brkga"][s] for s in PLANO["seeds_finais"]
                if None not in (pares["alns"][s], pares["brkga"][s])]
@@ -96,7 +88,7 @@ def tabular(titulo, colunas, linhas):
     return "\n".join(texto + [r"\hline\end{tabular}", r"\end{table}"])
 
 
-def texto_tex(selecao, resumo, milps, manuais, testes):
+def texto_tex(selecao, resumo, manuais, testes):
     s = [r"\section*{UFES com reserva docente}",
          "A primeira pessoa listada ministra todos os encontros. Cada pessoa adicional "
          "fica disponível nos mesmos períodos. A carga docente contabiliza as aulas ministradas.",
@@ -117,12 +109,6 @@ def texto_tex(selecao, resumo, milps, manuais, testes):
                  ["Instância", "Pares", "Mediana", "$p$", "$p$ Holm"],
                  [(r["instancia"], r["pares_factiveis"], r["mediana_alns_menos_brkga"],
                    r["p_bilateral"], r.get("p_holm")) for r in testes])]
-    for solver in PLANO["solvers"]:
-        s.append(tabular(f"Limites, incumbentes e tempo até a prova com {solver.upper()}",
-                         ["Instância", "Limite (s)", "FO", "LI", "Prova (s)"],
-                         [(r["instancia"], r["tempo_max_s"], r["fo"], r["limite_inferior"],
-                           r["tempo_solver_s"] if r["otimo_comprovado"] else None)
-                          for r in milps if r["solver"] == solver]))
     return "\n\n".join(s) + "\n"
 
 
@@ -164,7 +150,7 @@ def documentos(pasta, trecho):
 
 def tabelas_treino(base):
     iniciais = []
-    for n in [TOY, *PLANO["treino"], *PLANO["reservadas"]]:
+    for n in [*PLANO["treino"], *PLANO["reservadas"]]:
         ref = ler(base / "referencias" / (n + ".json"))
         iniciais.append({"instancia": n, **ref})
     rodadas = []
@@ -179,9 +165,9 @@ def tabelas_treino(base):
 
 def publicacao(base):
     selecao = ler(base / "congelamento.json")
-    finais, milps = ler(base / "finais.json"), ler(base / "milp.json")
+    finais = ler(base / "finais.json")
     manuais = [manual(n) for n in [*PLANO["treino"], *PLANO["reservadas"]]]
-    resumo, testes = estatisticas(finais, milps, manuais)
+    resumo, testes = estatisticas(finais, manuais)
     pasta = base / "entrega"
     pasta.mkdir(parents=True, exist_ok=True)
     notas = [{"instancia": n, **r.get("aprovacao", {}), "sha256": r["sha256"]}
@@ -198,7 +184,7 @@ def publicacao(base):
     confirmacao = [{"metodo": m, "tempo_s": int(t), **r} for m, marcos in
                    selecao["evidencias"].items() for t, d in marcos.items() for r in d["ranking"]]
     tabelas = {"iniciais": iniciais, "irace": rodadas, "confirmacao": confirmacao, "execucoes": [{k: v for k, v in r.items() if k != "eventos"} for r in finais],
-               "resumo": resumo, "pareado": testes, "milp": milps, "manuais": manuais,
+               "resumo": resumo, "pareado": testes, "manuais": manuais,
                "grades_no_prazo": grades, "procedencia": notas,
                "selecao": [{"metodo": m, **r} for m in METODOS for r in
                            ler(base / "selecao" / m / "ranking.json")],
@@ -215,7 +201,7 @@ def publicacao(base):
             aba.append([json.dumps(r[k], ensure_ascii=False) if isinstance(r.get(k), (dict, list))
                         else r.get(k) for k in col])
     livro.save(pasta / "resultados_ufes.xlsx")
-    trecho = texto_tex(selecao, resumo, milps, manuais, testes)
+    trecho = texto_tex(selecao, resumo, manuais, testes)
     trecho += tabular("Iniciais locais do modelo com reserva docente",
                       ["Instância", "Semente", "FO", "Tempo (s)"],
                       [(r["instancia"], r["seed"], r["fo"], r["tempo_s"]) for r in iniciais])
