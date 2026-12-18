@@ -1,4 +1,5 @@
 import csv
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -14,10 +15,14 @@ PACOTES = RAIZ / "data/pacotes_instancias/ufes"
 MANUAL = RAIZ / "outputs/ufes/referencia_ufes"
 
 
-def test_reproduz_as_seis_grades_publicadas_de_vitoria():
+def test_reproduz_as_referencias_manuais_dos_dois_campi():
     with (MANUAL / "resultados/fo_ufes.csv").open(encoding="utf-8", newline="") as arquivo:
         referencias = list(csv.DictReader(arquivo))
-    assert len(referencias) == 6
+    assert len(referencias) == 8
+    assert {r["instancia"] for r in referencias} == {
+        "VIX_20232", "VIX_20241", "VIX_20251", "VIX_20252", "VIX_20261", "VIX_20262",
+        "ALG_20232", "ALG_20241",
+    }
     for linha in referencias:
         nome = linha["instancia"]
         ctx = montar_contexto(INSTANCIAS / f"{nome}.txt")
@@ -27,6 +32,30 @@ def test_reproduz_as_seis_grades_publicadas_de_vitoria():
         assert resultado["aulas_no_txt"] == int(linha["aulas"])
         assert resultado["fo_manual"] == float(linha["fo"])
         assert grade["custos_ponderados"] == {c: float(linha[c]) for c in COMPONENTES}
+
+
+@pytest.mark.parametrize(("nome", "base", "docentes", "fo"), [
+    ("ALG_20232", PACOTES / "ALG_20232/fontes_originais/ALG_20232_SolManual.txt", {
+        ("INTROINFO", "2", "5"): "Larice", ("INTROINFO", "4", "4"): "Alex",
+        ("PROG1SI", "0", "5"): "Dayan", ("PROG1SI", "3", "5"): "Edmar",
+    }, 12685),
+    ("ALG_20241", MANUAL / "conferencia/proposta_ALG_20241.txt", {
+        ("FPW", "0", "4"): "Gio", ("FPW", "2", "4"): "Simone",
+    }, 9175),
+])
+def test_referencia_alegre_reproduz_encontros_e_docentes_adotados(nome, base, docentes, fo):
+    ctx = montar_contexto(INSTANCIAS / f"{nome}.txt")
+    adotada = MANUAL / "solucoes" / f"{nome}.txt"
+    recebidas = Counter(tuple(s.split()) for s in base.read_text(encoding="utf-8").splitlines()
+                        if s.strip())
+    linhas = [s.split() for s in adotada.read_text(encoding="utf-8").splitlines()
+              if s.strip() and not s.startswith("#")]
+    assert Counter(tuple(l[:4]) for l in linhas) == recebidas
+    assert {(curso, dia, h): prof for curso, _, dia, h, prof in linhas
+            if len(ctx.problema.cursos[curso].professores) > 1} == docentes
+    resultado = avaliar_manual_txt(adotada, ctx)
+    assert resultado["fo_manual"] == fo
+    assert resultado["atribuicoes"][0]["violacoes_hard"] == []
 
 
 def test_alegre_docentes_por_encontro_e_confirmacao(tmp_path):

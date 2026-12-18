@@ -1,12 +1,12 @@
 {
-  "finalidade": "FO das grades institucionais UFES (Vitória) publicadas no portal",
-  "executado_em": "2026-11-14T20:02:50+00:00",
-  "comando": "outputs/ufes/referencia_ufes/calcular_fo_ufes.py --avaliar --excel",
-  "commit": "446177fb6a9d66594444b035b0d8aa67e56c2f5f",
-  "codigo_alterado_desde_o_commit": "?? timetable/experiments/estudo_construtivos.py",
+  "finalidade": "FO das grades manuais reconstruídas de Vitória e Alegre",
+  "executado_em": "2026-12-18T00:11:56+00:00",
+  "comando": "outputs/ufes/referencia_ufes/calcular_fo_ufes.py --atualizar-alegre --excel",
+  "commit": "c468feb029b930feba3c79bb18b55dc3603f56b6",
+  "codigo_alterado_desde_o_commit": "M outputs/ufes/referencia_ufes/calcular_fo_ufes.py\n?? outputs/ufes/referencia_ufes/conferencia/ajustes_alegre.csv\n?? timetable/experiments/referencia_ufes/alegre.py",
   "assinatura_modelo": "17aae9407d141d5b2e8ab6c34e9f4fedf2ebdbcf67da7d135fec17c5c98bde6e",
   "python": "3.11.9",
-  "plataforma": "Windows-10-10.0.26200-SP0",
+  "plataforma": "Windows-10-10.0.26300-SP0",
   "highspy": "1.15.1",
   "pesos": {
     "arquivo": "config/ufes/pesos_soft.toml",
@@ -22,7 +22,11 @@
   },
   "script": {
     "arquivo": "outputs/ufes/referencia_ufes/calcular_fo_ufes.py",
-    "sha256": "fab041abd72e328b5118d83e7e4067786714de26b650c2953f6f55f9204d3ca4"
+    "sha256": "672b1d52776c33b3a9fb4aa588b2cc5814ecab9383a69eb578df78aa17f71da8"
+  },
+  "script_alegre": {
+    "arquivo": "timetable/experiments/referencia_ufes/alegre.py",
+    "sha256": "de88215f2c08a63102a8c8f16b041a0c99db6bb5e593a733579fad96b5c41292"
   },
   "geracao": {
     "VIX_20232": {
@@ -179,6 +183,30 @@
       "saidas": {
         "outputs/ufes/referencia_ufes/solucoes/VIX_20262.txt": "8ad2df4d296b7f61d29e6aa4ba042cf1586841e4d194a6c229f92baf9ad60a79",
         "outputs/ufes/referencia_ufes/salas/VIX_20262.csv": "9394dc7495ae60882089d1d8c28d5f47d585ac28da9a3234bc2cfae95db0d68c"
+      }
+    },
+    "ALG_20232": {
+      "entradas": {
+        "data/instances/ufes/ALG_20232.txt": "78d7c0e4a7057abe072a2e46213db5670d6cf1c07bca7380c4cd025d0ccf4c7b",
+        "data/pacotes_instancias/ufes/ALG_20232/fontes_originais/ALG_20232_SolManual.txt": "17c638c800b0bb39c5accc09be2676c14539d5c4a1f9a841defc197c8f217cfb",
+        "outputs/ufes/referencia_ufes/conferencia/ajustes_alegre.csv": "47f22dc0d0d2657058de12bf721b378d557db84d7f71a0f529ffaa9f2ec53daa"
+      },
+      "procedencia": "Horários e salas do TXT de Edmar. Atribuições docentes de INTROINFO e PROG1SI adotadas pelo autor para a reconstrução.",
+      "saidas": {
+        "outputs/ufes/referencia_ufes/solucoes/ALG_20232.txt": "842d09ab2cf1dbcf99f1f005cae888b6ff2e18fc78012e8d3cfff738baeeb159",
+        "outputs/ufes/referencia_ufes/salas/ALG_20232.csv": "5048447a5a82d26fe86f452f587e24659de0a6e58263593494977b33a4744f87"
+      }
+    },
+    "ALG_20241": {
+      "entradas": {
+        "data/instances/ufes/ALG_20241.txt": "190c74af316636bda3415b713a41e49bb230ffa6cf24bea872943851406b9877",
+        "data/pacotes_instancias/ufes/ALG_20241/fontes_originais/ALG_20241_SolManual.txt": "a236e135a7c8d0d43e1fd75275ae679ec13d925493f70caedb4c7252e997b3ea",
+        "outputs/ufes/referencia_ufes/conferencia/ajustes_alegre.csv": "47f22dc0d0d2657058de12bf721b378d557db84d7f71a0f529ffaa9f2ec53daa"
+      },
+      "procedencia": "Grade reconstruída com ajustes de horário em EMPRENDCC e LOGCOMP1 e de sala em ALGNUM e LINAUT. A docência de FPW foi atribuída pelo autor.",
+      "saidas": {
+        "outputs/ufes/referencia_ufes/solucoes/ALG_20241.txt": "89eb5669afd1ce993cb56ed0600e1ce2d065ed23a8a67396debba23fbe67331f",
+        "outputs/ufes/referencia_ufes/salas/ALG_20241.csv": "1a128c3928363f693576dec532e758787f7929b4faf6bdd14bc18555c6a2fe86"
       }
     }
   },
@@ -344,6 +372,60 @@
         "total_aulas": 72,
         "alocadas": 72
       }
+    },
+    "ALG_20232": {
+      "txt": "outputs/ufes/referencia_ufes/solucoes/ALG_20232.txt",
+      "txt_sha256": "842d09ab2cf1dbcf99f1f005cae888b6ff2e18fc78012e8d3cfff738baeeb159",
+      "fo": 12685.0,
+      "hard_ok": true,
+      "violacoes_hard": [],
+      "soft_custos": {
+        "estabilidade_sala": 0.0,
+        "janelas_professor": 1250.0,
+        "estabilidade_horario": 135.0,
+        "compactacao_curriculo": 1300.0,
+        "optativas_turno": 0.0,
+        "sobrecarga_professor": 10000.0
+      },
+      "soft_penalidades": {
+        "estabilidade_sala": 0.0,
+        "janelas_professor": 25.0,
+        "estabilidade_horario": 27.0,
+        "compactacao_curriculo": 13.0,
+        "optativas_turno": 0.0,
+        "sobrecarga_professor": 10.0
+      },
+      "aulas": {
+        "total_aulas": 94,
+        "alocadas": 94
+      }
+    },
+    "ALG_20241": {
+      "txt": "outputs/ufes/referencia_ufes/solucoes/ALG_20241.txt",
+      "txt_sha256": "89eb5669afd1ce993cb56ed0600e1ce2d065ed23a8a67396debba23fbe67331f",
+      "fo": 9175.0,
+      "hard_ok": true,
+      "violacoes_hard": [],
+      "soft_custos": {
+        "estabilidade_sala": 0.0,
+        "janelas_professor": 900.0,
+        "estabilidade_horario": 75.0,
+        "compactacao_curriculo": 200.0,
+        "optativas_turno": 0.0,
+        "sobrecarga_professor": 8000.0
+      },
+      "soft_penalidades": {
+        "estabilidade_sala": 0.0,
+        "janelas_professor": 18.0,
+        "estabilidade_horario": 15.0,
+        "compactacao_curriculo": 2.0,
+        "optativas_turno": 0.0,
+        "sobrecarga_professor": 8.0
+      },
+      "aulas": {
+        "total_aulas": 79,
+        "alocadas": 79
+      }
     }
   },
   "planilhas": [
@@ -352,7 +434,9 @@
     "outputs/ufes/referencia_ufes/excel/UFES_VIX_20251.xlsx",
     "outputs/ufes/referencia_ufes/excel/UFES_VIX_20252.xlsx",
     "outputs/ufes/referencia_ufes/excel/UFES_VIX_20261.xlsx",
-    "outputs/ufes/referencia_ufes/excel/UFES_VIX_20262.xlsx"
+    "outputs/ufes/referencia_ufes/excel/UFES_VIX_20262.xlsx",
+    "outputs/ufes/referencia_ufes/excel/UFES_ALG_20232.xlsx",
+    "outputs/ufes/referencia_ufes/excel/UFES_ALG_20241.xlsx"
   ],
   "planilhas_sha256": {
     "outputs/ufes/referencia_ufes/excel/UFES_VIX_20232.xlsx": "21aa545280e18e29a7b49f845b6de895786b03ed5fe28b36362367c4e015dce5",
@@ -360,11 +444,13 @@
     "outputs/ufes/referencia_ufes/excel/UFES_VIX_20251.xlsx": "a099342de301855f9fdd8a4f6026a8edc14b0117f524fd808591a443f77ffa98",
     "outputs/ufes/referencia_ufes/excel/UFES_VIX_20252.xlsx": "1bdaeefdc3c6a2b2832415ccec92d1a54c5e9bebef0d21a1e250307d7cabae06",
     "outputs/ufes/referencia_ufes/excel/UFES_VIX_20261.xlsx": "86dc6f7a2f3136d8c92c20e57e0d20da6f3e8670283ce83cc0a3ce8f5454c984",
-    "outputs/ufes/referencia_ufes/excel/UFES_VIX_20262.xlsx": "e8fe0b414993d104beddcf5b76052e675f81ceae0b91fb6abc774087608a06ee"
+    "outputs/ufes/referencia_ufes/excel/UFES_VIX_20262.xlsx": "e8fe0b414993d104beddcf5b76052e675f81ceae0b91fb6abc774087608a06ee",
+    "outputs/ufes/referencia_ufes/excel/UFES_ALG_20232.xlsx": "86ee27f485d88779dd1cacf84d0db19b495c23703f843046acc321f977bd1b23",
+    "outputs/ufes/referencia_ufes/excel/UFES_ALG_20241.xlsx": "9ced974a3c7f6e31d0dd6a4845da97cbfde57ea4ca50cd4be4d4fd9ede71261a"
   },
   "publicacao": {
-    "outputs/ufes/referencia_ufes/resultados/valores_manual.tex": "0fd8a8a4b5d8a64c583989b3727b768790f670bee28bda923e3ac263d482c4a3",
-    "outputs/ufes/referencia_ufes/resultados/fo_ufes.csv": "d55d82a2d4f947d1eb9ed2bbd72b693e899785c942909aa2521c81b9fc47b48a",
-    "outputs/ufes/referencia_ufes/resultados/penalidades.csv": "a75d353ba618024b205155dbe5cbefe2817e0c71d2eb218d8865b7baa154708c"
+    "outputs/ufes/referencia_ufes/resultados/valores_manual.tex": "8b86741ff6e2e17a5e1a99358f56f5ee123976f55a316c467d32ddb59da904e1",
+    "outputs/ufes/referencia_ufes/resultados/fo_ufes.csv": "15d1864179272be203a622045a998be474bc4b2ad0ca39260c1b76c79dff7900",
+    "outputs/ufes/referencia_ufes/resultados/penalidades.csv": "ba40f0c9eb00c9b8a8a6218d16fd2f64f4b95e8faab12a2da2061425e411f8c8"
   }
 }

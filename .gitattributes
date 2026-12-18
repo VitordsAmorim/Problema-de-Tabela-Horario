@@ -56,6 +56,7 @@ data/instances_historicas/** -text -whitespace
 outputs/ufes/referencia_ufes/** -text -whitespace
 scripts/analises/avaliar_manual_ufes.py text eol=lf
 timetable/experiments/referencia_ufes/manual_txt.py text eol=lf
+timetable/experiments/referencia_ufes/alegre.py text eol=lf
 
 timetable/solver/brkga/native/upstream/** -text -whitespace
 

@@ -3,8 +3,8 @@
 O artigo para o ICCSA 2027 e a dissertação usam como referência Manual a FO da grade
 institucional avaliada no modelo UFES. Para Vitória (CC e EC), há valores publicados para
 2023/2, 2024/1, 2025/1, 2025/2, 2026/1 e 2026/2. O manifesto identifica por SHA-256
-as instâncias, as grades, os pesos e as saídas. A seção sobre os dois TXT de Alegre registra
-a cobertura, a factibilidade e a docência que cada semestre permite determinar.
+as instâncias, as grades, os pesos e as saídas. Para Alegre, o autor adotou as grades
+reconstruídas de 2023/2 e 2024/1 a partir dos TXT enviados por Edmar.
 [Grades recebidas de Alegre](#grades-recebidas-de-alegre).
 
 ## Resultado atual
@@ -71,20 +71,20 @@ pelo modelo, mantendo os horários e os recursos recebidos.
 [TXT de 2023/2](../../../data/pacotes_instancias/ufes/ALG_20232/fontes_originais/ALG_20232_SolManual.txt) ·
 [TXT de 2024/1](../../../data/pacotes_instancias/ufes/ALG_20241/fontes_originais/ALG_20241_SolManual.txt).
 
-| Instância | Disciplinas | Aulas recebidas / previstas | Atribuições docentes factíveis | FO |
-|---|---:|---:|---:|---|
-| ALG_20232 | 50 | 94/94 | 16/16 | Dez valores possíveis entre 11.535 e 12.885 |
-| ALG_20241 | 43 | 79/79 | 0/4 | Indisponível por violação de restrições obrigatórias |
+| Referência adotada | Disciplinas | Aulas alocadas / previstas | Violações obrigatórias | FO |
+|---|---:|---:|---:|---:|
+| [ALG_20232](solucoes/ALG_20232.txt) | 50 | 94/94 | 0 | 12.685 |
+| [ALG_20241](solucoes/ALG_20241.txt) | 43 | 79/79 | 0 | 9.175 |
 
-Em 2023/2, a instância determina o docente de 90 das 94 aulas. Falta identificar quem
-ministrou cada encontro de `INTROINFO` (Larice ou Alex,
-quarta no horário 5 e sexta no 4) e de `PROG1SI` (Dayan ou Edmar, segunda e quinta no 5).
-As atribuições afetam as janelas e a sobrecarga docente. O diagnóstico identifica os quatro
-encontros pela linha do TXT e informa as seis parcelas ponderadas de cada atribuição factível.
+Em 2023/2, a reconstrução conserva todos os dias, horários e recursos enviados. O cadastro
+determina o docente de 90 encontros. Para os demais, o autor adotou Larice na quarta (5) e
+Alex na sexta (4) em `INTROINFO`, e Dayan na segunda (5) e Edmar na quinta (5) em `PROG1SI`.
+As 16 atribuições possíveis são factíveis no TXT original. As dez FOs distintas, de 11.535
+a 12.885, decorrem de diferenças nas janelas e na sobrecarga docente.
 [Docentes da instância](../../../data/instances/ufes/ALG_20232.txt) ·
 [Diagnóstico e hashes das entradas](resultados/diagnostico_manual_alegre.json).
 
-Em 2024/1, a sala S4 recebe simultaneamente `CIRCDIG` e `ALGNUM` na quinta no horário 2,
+No TXT original de 2024/1, a sala S4 recebe simultaneamente `CIRCDIG` e `ALGNUM` na quinta no horário 2,
 `LOGCOMP1` e `LINAUT` na quinta no 3, `CALCB` e `ALGNUM` na sexta no 2, e `ALGLIN` e
 `LINAUT` na sexta no 3. `EMPRENDCC` aparece na terça no horário 2 e a instância a fixa na
 quinta no 3. Essas cinco violações ocorrem em todas as atribuições de `FPW`, cujos encontros
@@ -97,9 +97,19 @@ As demais mudanças restringem-se à troca de sala nos quatro conflitos identifi
 Entre as 42 grades factíveis nesse recorte, uma única atingiu a menor FO, **9.175**,
 nas quatro atribuições possíveis de `FPW`. Nela, `EMPRENDCC` vai para quinta no horário 3
 e `LOGCOMP1` para sexta no horário 0, ambas na S4. A S9 recebe `ALGNUM` no horário 2
-e `LINAUT` no horário 3, na quinta e na sexta. A proposta aloca as 79 aulas e sua
-correspondência com a oferta praticada depende de confirmação do professor Edmar.
-[TXT proposto para conferência](conferencia/proposta_ALG_20241.txt).
+e `LINAUT` no horário 3, na quinta e na sexta. O autor adotou essa grade com Gio na
+segunda e Simone na quarta, ambos no horário 4, em `FPW`. As 79 aulas ficam alocadas.
+Os dois valores da tabela descrevem as reconstruções adotadas. A confirmação de Edmar
+sobre a docência e os ajustes na oferta histórica continua em aberto.
+[Grade corrigida](conferencia/proposta_ALG_20241.txt) ·
+[Decisões por encontro](conferencia/ajustes_alegre.csv).
+
+Para gerar os dois Excel de Alegre, execute na raiz
+`.\.venv\Scripts\python.exe outputs/ufes/referencia_ufes/calcular_fo_ufes.py --atualizar-alegre --excel`.
+O comando reutiliza a geração de Vitória e atualiza o CSV e as macros de referência dos
+dois campi. Em Alegre, `publicada` no CSV de salas indica que o recurso coincide com o do
+TXT recebido. Dia e horário são os índices desse TXT. As abas de cada Excel são
+`Salas`, `Curriculos`, `Professores` e `Análise FO`.
 
 Para conferir os dois originais na raiz do repositório, execute
 `.\.venv\Scripts\python.exe scripts/analises/avaliar_manual_ufes.py`.
@@ -116,12 +126,12 @@ confirmação docente ou é infactível.
 | `calcular_fo_ufes.py` | Script principal: lê as matrizes, escolhe as salas, grava os TXT e avalia |
 | `verificar_resultados.py` | Verificação independente e somente leitura de hashes, cobertura, horários, salas e FO |
 | `referencia_vix_antigas.py` | Gera `referencia_ufes.csv` e `manifesto_fontes.json` dos pacotes VIX_20232 e VIX_20241 a partir das grades do DI |
-| `solucoes/VIX_*.txt` | A solução da UFES: uma linha por aula, `curso recurso dia horario professor` |
-| `salas/VIX_*.csv` | Por aula: sala escolhida, origem da escolha, locais publicados e célula da matriz |
+| `solucoes/<instância>.txt` | Grade adotada, com uma linha por aula no formato `curso recurso dia horario professor` |
+| `salas/<instância>.csv` | Recurso por encontro e evidência na matriz de Vitória ou no TXT de Alegre |
 | `resultados/fo_ufes.csv` | FO, factibilidade, parcelas ponderadas e contagem de aulas por origem |
 | `resultados/penalidades.csv` | Cada penalidade soft, com entidade, dia, horário e motivo |
 | `resultados/valores_manual.tex` | Valores gerados, lidos pela versão SBPO preservada e pela dissertação; não editar à mão |
-| `excel/UFES_VIX_*.xlsx` | Planilha no layout das soluções do ALNS: Salas, Curriculos, Professores e Análise FO, com o nome do currículo por extenso (gerada com `--excel`; fora do Git) |
+| `excel/UFES_<instância>.xlsx` | Planilha da referência Manual no layout das soluções do ALNS, gerada localmente com `--excel` |
 | `historico/v20261109/` | Saídas das quatro VIX novas na versão de 09/11/2026 (antes da turma regular) |
 | `historico/v20261111_lab2_20/` | Saídas de VIX_20232 e VIX_20241 com `Lab2` de 20 lugares (antes de 11/11/2026) |
 | `sensibilidade_compactacao.py` | Reconta a compactação curricular da grade UFES e das execuções de uma campanha do ALNS em cinco variantes (somente leitura) |
@@ -149,7 +159,8 @@ $env:PYTHONHASHSEED = "0"; $env:PYTHONUTF8 = "1"
 O cálculo gera `salas/`, `solucoes/`, `resultados/` e `excel/UFES_<instância>.xlsx`, com
 o exportador de planilhas do projeto. A opção `--avaliar --excel` permite reavaliar os TXT
 existentes, depois de conferir os hashes de todas as entradas e soluções da geração.
-Sem `--excel`, as planilhas não são atualizadas nem certificadas pelo novo manifesto.
+O manifesto identifica as planilhas geradas com `--excel`. No modo `--atualizar-alegre`,
+os hashes das planilhas de Vitória são preservados da geração anterior.
 O manifesto registra os hashes de todas as entradas e saídas, o ambiente e o estado do
 código na geração atual. A reavaliação confere a identidade de curso, dia, horário e
 professor com a referência e executa a validação completa do modelo. Uma referência
@@ -248,7 +259,7 @@ comparação com as entradas atuais nem permite atribuir ganhos ao ALNS atual.
 
 ## Conclusão e limite de uso
 
-A reconstrução Manual está concluída para as seis entradas vigentes de Vitória.
+A reconstrução Manual está concluída para seis entradas de Vitória e duas de Alegre.
 As ambiguidades de sala foram resolvidas pelo critério autorizado de factibilidade,
 com preferência pelos locais publicados. Não há confirmação individual de sala pendente
 para calcular esses valores. A FO é exata para cada solução reconstruída, sob as premissas

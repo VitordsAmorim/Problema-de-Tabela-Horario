@@ -1,9 +1,13 @@
-"""Função objetivo das grades institucionais da UFES (Vitória) publicadas no portal.
+"""Função objetivo das grades manuais reconstruídas de Vitória e Alegre.
 
 Executar da raiz do repositório:
     python outputs/ufes/referencia_ufes/calcular_fo_ufes.py             # gera os TXT e avalia
     python outputs/ufes/referencia_ufes/calcular_fo_ufes.py --avaliar   # só avalia os TXT
     python outputs/ufes/referencia_ufes/calcular_fo_ufes.py --avaliar --excel  # e gera as planilhas
+
+Com --atualizar-alegre --excel, reconstrói os dois TXT recebidos de Alegre com os ajustes
+adotados, gera suas planilhas e inclui a avaliação na publicação comum. Reutiliza a geração
+verificada de Vitória. A extração das matrizes e o MILP abaixo se aplicam a Vitória.
 
 Etapas, por instância VIX:
 1. Horário oficial: referencia_ufes.csv do pacote (dia, bloco de 2 h, professor; sem sala).
@@ -49,6 +53,7 @@ sys.path.insert(0, str(ROOT))
 from openpyxl import load_workbook  # noqa: E402
 
 from timetable.experiments.artefatos import assinatura_modelo  # noqa: E402
+from timetable.experiments.referencia_ufes.alegre import reconstruir_alegre  # noqa: E402
 from timetable.problems.ufes.contexto import montar_contexto  # noqa: E402
 from timetable.problems.ufes.domain.recursos import Recurso  # noqa: E402
 from timetable.problems.ufes.domain.slots import Periodo  # noqa: E402
@@ -60,7 +65,15 @@ from timetable.problems.ufes.solution.fixacoes import vincular_professores_fixos
 from timetable.problems.ufes.solution.operacoes import alocar  # noqa: E402
 from timetable.problems.ufes.solution.solucao import Solucao  # noqa: E402
 
-INSTANCIAS = ("VIX_20232", "VIX_20241", "VIX_20251", "VIX_20252", "VIX_20261", "VIX_20262")
+VITORIA = ("VIX_20232", "VIX_20241", "VIX_20251", "VIX_20252", "VIX_20261", "VIX_20262")
+ALEGRE = ("ALG_20232", "ALG_20241")
+INSTANCIAS = (*VITORIA, *ALEGRE)
+NOTAS_ALEGRE = {
+    "ALG_20232": "Horários e salas do TXT de Edmar. Atribuições docentes de INTROINFO e "
+                 "PROG1SI adotadas pelo autor para a reconstrução.",
+    "ALG_20241": "Grade reconstruída com ajustes de horário em EMPRENDCC e LOGCOMP1 e de "
+                 "sala em ALGNUM e LINAUT. A docência de FPW foi atribuída pelo autor.",
+}
 DIAS = ("Segunda", "Terça", "Quarta", "Quinta", "Sexta")
 TRACOS = str.maketrans({"\u2013": "-", "\u2014": "-", "\u2212": "-"})
 
@@ -78,8 +91,15 @@ def sha256(path: Path) -> str:
 
 def entradas(inst: str) -> dict[str, object]:
     pacote = ROOT / "data/pacotes_instancias/ufes" / inst
+    instancia = ROOT / "data/instances/ufes" / f"{inst}.txt"
+    if inst in ALEGRE:
+        return {
+            "instancia": instancia,
+            "referencia": pacote / "fontes_originais" / f"{inst}_SolManual.txt",
+            "ajustes": PASTA / "conferencia/ajustes_alegre.csv",
+        }
     return {
-        "instancia": ROOT / "data/instances/ufes" / f"{inst}.txt",
+        "instancia": instancia,
         "referencia": pacote / "referencia_ufes.csv",
         "grades": sorted((pacote / "fontes_originais/grades").glob("*_Alocacao_Oferta_*.xlsx")),
     }
@@ -379,13 +399,22 @@ CABECALHO_TXT = """\
 def escrever_txt(inst: str, linhas: list[dict], n_horarios: int = 6) -> Path:
     caminhos = entradas(inst)
     destino = PASTA / "solucoes" / f"{inst}.txt"
-    corpo = CABECALHO_TXT.format(
-        inst=inst, sem=semestre(inst),
-        instancia=rel(caminhos["instancia"]), sha_inst=sha256(caminhos["instancia"]),
-        referencia=rel(caminhos["referencia"]), sha_ref=sha256(caminhos["referencia"]),
-        salas=rel(PASTA / "salas" / f"{inst}.csv"),
-        blocos=", ".join(f"{h} {bloco(h)}" for h in range(n_horarios)),
-    )
+    if inst in ALEGRE:
+        corpo = (
+            f"# Referência Manual reconstruída de Alegre, {semestre(inst)}\n"
+            f"# {NOTAS_ALEGRE[inst]}\n"
+            f"# Fonte: {rel(caminhos['referencia'])} (sha256 {sha256(caminhos['referencia'])})\n"
+            f"# Ajustes: {rel(caminhos['ajustes'])} (sha256 {sha256(caminhos['ajustes'])})\n"
+            "# Formato: curso recurso dia horario professor. Dia e horário começam em zero.\n"
+        )
+    else:
+        corpo = CABECALHO_TXT.format(
+            inst=inst, sem=semestre(inst),
+            instancia=rel(caminhos["instancia"]), sha_inst=sha256(caminhos["instancia"]),
+            referencia=rel(caminhos["referencia"]), sha_ref=sha256(caminhos["referencia"]),
+            salas=rel(PASTA / "salas" / f"{inst}.csv"),
+            blocos=", ".join(f"{h} {bloco(h)}" for h in range(n_horarios)),
+        )
     ordem = sorted(linhas, key=lambda x: (x["curso"], x["dia"], x["horario"]))
     corpo += "".join(f'{l["curso"]} {l["recurso"]} {l["dia"]} {l["horario"]} {l["professor"]}\n'
                      for l in ordem)
@@ -406,7 +435,7 @@ def escrever_salas(inst: str, linhas: list[dict]) -> Path:
         w.writeheader()
         for l in sorted(linhas, key=lambda x: (x["curso"], x["dia"], x["horario"])):
             w.writerow({**{k: l.get(k, "") for k in CAMPOS_SALAS},
-                        "bloco": bloco(l["horario"]),
+                        "bloco": l["bloco"] if inst in ALEGRE else bloco(l["horario"]),
                         "salas_publicadas_no_cadastro": ";".join(l["publicadas"]),
                         "locais_publicados_fora_do_cadastro": ";".join(l["externos"])})
     return destino
@@ -476,8 +505,18 @@ def montar_solucao(linhas: list[dict], ctx) -> Solucao:
     return sol
 
 
-def conferir_horario(inst: str, linhas: list[dict]) -> None:
-    """O TXT precisa reproduzir exatamente dia, horário e professor da grade oficial."""
+def conferir_horario(inst: str, linhas: list[dict], ctx=None) -> None:
+    """Verifica a identidade dos encontros com a fonte de cada campus."""
+    if inst in ALEGRE:
+        caminhos = entradas(inst)
+        ctx = ctx or montar_contexto(caminhos["instancia"])
+        adotadas = reconstruir_alegre(inst, caminhos["referencia"], caminhos["ajustes"], ctx)
+        campos = ("curso", "recurso", "dia", "horario", "professor")
+        esperado = Counter(tuple(r[c] for c in campos) for r in adotadas)
+        exportado = Counter(tuple(r[c] for c in campos) for r in linhas)
+        if esperado != exportado:
+            raise ValueError(f"{inst}: TXT diverge da reconstrução adotada")
+        return
     oficial = Counter((r["curso"], r["dia"], r["horario"], r["professor"])
                       for r in ler_referencia(entradas(inst)["referencia"]))
     txt = Counter((l["curso"], l["dia"], l["horario"], l["professor"]) for l in linhas)
@@ -487,22 +526,27 @@ def conferir_horario(inst: str, linhas: list[dict]) -> None:
 
 def exportar_planilha(inst: str, ctx, sol, aval) -> Path:
     """Mesmo layout das planilhas do ALNS: Salas, Curriculos, Professores e Análise FO."""
+    from timetable.visualization.analise_fo_xlsx import _escrever_descricao
     from timetable.visualization.export_pipeline import exportar_excel_horarios
+
+    def registrar_origem(wb):
+        _escrever_descricao(wb["Análise FO"], 10, 5, NOTAS_ALEGRE[inst])
 
     rotulo = "Grade UFES reconstruída no modelo"
     return Path(exportar_excel_horarios(
         ctx.problema, ctx.aulas, sol, PASTA / "excel", f"UFES_{inst}.xlsx",
         res=aval, pesos_soft=ctx.pesos_soft, nome_construtivo=rotulo,
         variante_janelas=ctx.avaliador.variante_janelas,
+        abas_extras=registrar_origem if inst in ALEGRE else None,
     ))
 
 
 # -------------------------------------------------------------------------- execução
 
 
-def conferir_geracao(geracao: dict) -> None:
+def conferir_geracao(geracao: dict, instancias: tuple[str, ...] | None = None) -> None:
     """Impede reavaliar uma combinação de fontes e soluções de versões diferentes."""
-    for inst in INSTANCIAS:
+    for inst in (INSTANCIAS if instancias is None else instancias):
         if inst not in geracao:
             raise ValueError(f"{inst}: geração ausente; execute sem --avaliar")
         for grupo in ("entradas", "saidas"):
@@ -558,36 +602,71 @@ def git(*args: str) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--avaliar", action="store_true",
-                        help="não gera os TXT; apenas avalia os existentes em solucoes/")
+    modo = parser.add_mutually_exclusive_group()
+    modo.add_argument("--avaliar", action="store_true",
+                      help="apenas avalia os TXT existentes em solucoes/")
+    modo.add_argument("--atualizar-alegre", action="store_true",
+                      help="reconstrói Alegre e preserva a geração registrada de Vitória")
     parser.add_argument("--excel", action="store_true",
                         help="exporta uma planilha por instância em excel/ (layout do ALNS)")
     args = parser.parse_args()
 
     manifesto_path = PASTA / "resultados" / "manifesto.json"
     anterior = json.loads(manifesto_path.read_text(encoding="utf-8")) if manifesto_path.exists() else {}
-    geracao = anterior.get("geracao", {}) if args.avaliar else {}
+    geracao = anterior.get("geracao", {}) if args.avaliar or args.atualizar_alegre else {}
+    planilhas = {}
     if args.avaliar:
         conferir_geracao(geracao)
-    linhas_fo, linhas_pen, avaliacao, planilhas = [], [], {}, []
+    if args.atualizar_alegre:
+        conferir_geracao(geracao, VITORIA)
+        hash_pesos = sha256(ROOT / "config/ufes/pesos_soft.toml")
+        mesmas_regras = (
+            anterior.get("assinatura_modelo") == assinatura_modelo()
+            and anterior.get("pesos", {}).get("sha256") == hash_pesos
+        )
+        for inst in VITORIA:
+            nome = rel(PASTA / "excel" / f"UFES_{inst}.xlsx")
+            esperado = anterior.get("planilhas_sha256", {}).get(nome)
+            if esperado and mesmas_regras:
+                if (ROOT / nome).exists() and sha256(ROOT / nome) != esperado:
+                    raise ValueError(f"{inst}: a planilha local diverge do hash registrado")
+                planilhas[nome] = esperado
+    linhas_fo, linhas_pen, avaliacao = [], [], {}
+    adotadas = {}
+    if not args.avaliar:
+        for inst in ALEGRE:
+            caminhos = entradas(inst)
+            ctx = montar_contexto(caminhos["instancia"])
+            linhas = reconstruir_alegre(inst, caminhos["referencia"], caminhos["ajustes"], ctx)
+            sol = montar_solucao(linhas, ctx)
+            factivel, violacoes = ctx.avaliador.checar_hard(sol)
+            if not factivel:
+                raise ValueError(f"{inst}: reconstrução infactível: {violacoes}")
+            adotadas[inst] = linhas
 
     for inst in INSTANCIAS:
         caminhos = entradas(inst)
         ctx = montar_contexto(caminhos["instancia"])
-        if not args.avaliar:
-            cruzadas = cruzar(inst, ctx)
-            milp = alocar_salas(cruzadas, ctx)
+        if not args.avaliar and (not args.atualizar_alegre or inst in ALEGRE):
+            fontes = [caminhos["instancia"], caminhos["referencia"]]
+            if inst in ALEGRE:
+                cruzadas = adotadas[inst]
+                fontes.append(caminhos["ajustes"])
+                origem = {"procedencia": NOTAS_ALEGRE[inst]}
+            else:
+                cruzadas = cruzar(inst, ctx)
+                origem = {"milp": alocar_salas(cruzadas, ctx)}
+                fontes.extend(caminhos["grades"])
             txt = escrever_txt(inst, cruzadas, ctx.problema.horarios_por_dia)
             salas = escrever_salas(inst, cruzadas)
             geracao[inst] = {
-                "entradas": {rel(p): sha256(p) for p in
-                             [caminhos["instancia"], caminhos["referencia"], *caminhos["grades"]]},
-                "milp": milp,
+                "entradas": {rel(p): sha256(p) for p in fontes},
+                **origem,
                 "saidas": {rel(txt): sha256(txt), rel(salas): sha256(salas)},
             }
         txt = PASTA / "solucoes" / f"{inst}.txt"
         linhas = ler_txt(txt)
-        conferir_horario(inst, linhas)
+        conferir_horario(inst, linhas, ctx)
         sol = montar_solucao(linhas, ctx)
         aval = ctx.avaliador.avaliar(sol)
         if not aval.hard_ok or aval.stats["alocadas"] != len(ctx.aulas):
@@ -613,9 +692,9 @@ def main() -> int:
                            "aulas": aval.stats}
         estado = "factível" if aval.hard_ok else f"{len(aval.violacoes_hard)} violação(ões) hard"
         print(f"{inst}: FO = {aval.objetivo:.0f} ({estado})")
-        if args.excel:
+        if args.excel and (not args.atualizar_alegre or inst in ALEGRE):
             planilha = exportar_planilha(inst, ctx, sol, aval)
-            planilhas.append(rel(planilha))
+            planilhas[rel(planilha)] = sha256(planilha)
             print(f"    planilha: {rel(planilha)}")
 
     with (PASTA / "resultados" / "fo_ufes.csv").open("w", encoding="utf-8", newline="") as arq:
@@ -629,26 +708,33 @@ def main() -> int:
 
     valores_tex = escrever_valores_tex(linhas_fo)
 
-    import highspy
+    versao_highs = anterior.get("highspy")
+    if not args.avaliar and not args.atualizar_alegre:
+        import highspy
+        versao_highs = highspy.Highs().version()
     perfil = ctx.perfil_pesos
+    script_alegre = ROOT / "timetable/experiments/referencia_ufes/alegre.py"
     manifesto = {
-        "finalidade": "FO das grades institucionais UFES (Vitória) publicadas no portal",
+        "finalidade": "FO das grades manuais reconstruídas de Vitória e Alegre",
         "executado_em": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "comando": " ".join([Path(sys.argv[0]).as_posix(), *sys.argv[1:]]),
         "commit": git("rev-parse", "HEAD"),
-        "codigo_alterado_desde_o_commit": git("status", "--porcelain", "--", "timetable", "config",
-                                              "data/instances", "data/pacotes_instancias") or "nenhum",
+        "codigo_alterado_desde_o_commit": git(
+            "status", "--porcelain", "--", "timetable", "config", "data/instances",
+            "data/pacotes_instancias", rel(Path(__file__)), rel(entradas(ALEGRE[0])["ajustes"]),
+        ) or "nenhum",
         "assinatura_modelo": assinatura_modelo(),
         "python": sys.version.split()[0],
         "plataforma": platform.platform(),
-        "highspy": highspy.Highs().version(),
+        "highspy": versao_highs,
         "pesos": {"arquivo": rel(Path(perfil["arquivo"])), "sha256": perfil["sha256"],
                   "valores": perfil["pesos_soft"]},
         "script": {"arquivo": rel(Path(__file__)), "sha256": sha256(Path(__file__))},
+        "script_alegre": {"arquivo": rel(script_alegre), "sha256": sha256(script_alegre)},
         "geracao": geracao,
         "avaliacao": avaliacao,
-        "planilhas": planilhas,
-        "planilhas_sha256": {nome: sha256(ROOT / nome) for nome in planilhas},
+        "planilhas": list(planilhas),
+        "planilhas_sha256": planilhas,
         "publicacao": {
             rel(path): sha256(path) for path in (
                 valores_tex,

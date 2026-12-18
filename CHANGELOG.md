@@ -13,6 +13,15 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 17/12/2026 — Referências manuais de Alegre em 2023/2 e 2024/1
+
+O autor adotou duas grades reconstruídas a partir dos TXT enviados por Edmar. Em 2023/2,
+atribuiu os quatro encontros de `INTROINFO` e `PROG1SI` conservando a grade recebida.
+Em 2024/1, adotou os ajustes de sala e horário e atribuiu `FPW` a Gio na segunda e
+Simone na quarta. O avaliador da UFES confirmou 94 e 79 aulas factíveis, com FO de
+12.685 e 9.175, respectivamente. A origem de cada ajuste fica registrada para confronto
+com a oferta histórica. [Referência Manual](outputs/ufes/referencia_ufes/README.md#grades-recebidas-de-alegre).
+
 ## 17/12/2026 — Revisão do treino do BRKGA de uma chave no ITC
 
 O autor aprovou restringir a RCL de 2–8 para 3–8 somente neste braço.

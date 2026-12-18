@@ -30,8 +30,9 @@ def verificar() -> None:
     assert assinatura_modelo() == manifesto["assinatura_modelo"], "Modelo divergente"
     pesos = manifesto["pesos"]
     assert sha256(ROOT / pesos["arquivo"]) == pesos["sha256"], "Pesos divergentes"
-    script = manifesto["script"]
-    assert sha256(ROOT / script["arquivo"]) == script["sha256"], "Script divergente"
+    for campo in ("script", "script_alegre"):
+        script = manifesto[campo]
+        assert sha256(ROOT / script["arquivo"]) == script["sha256"], "Script divergente"
     for grupo in ("publicacao", "planilhas_sha256"):
         for nome, esperado in manifesto[grupo].items():
             assert sha256(ROOT / nome) == esperado, f"Saída divergente: {nome}"
@@ -46,7 +47,7 @@ def verificar() -> None:
         inst = linha["instancia"]
         ctx = montar_contexto(entradas(inst)["instancia"])
         encontros = ler_txt(PASTA / "solucoes" / f"{inst}.txt")
-        conferir_horario(inst, encontros)
+        conferir_horario(inst, encontros, ctx)
         sol = montar_solucao(encontros, ctx)
         aval = ctx.avaliador.avaliar(sol)
         assert aval.hard_ok, (inst, aval.violacoes_hard)
