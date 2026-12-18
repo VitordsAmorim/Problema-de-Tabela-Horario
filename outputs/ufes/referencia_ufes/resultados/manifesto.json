@@ -1,9 +1,9 @@
 {
   "finalidade": "FO das grades manuais reconstruídas de Vitória e Alegre",
-  "executado_em": "2026-12-18T00:44:30+00:00",
+  "executado_em": "2026-12-18T00:50:41+00:00",
   "comando": "outputs/ufes/referencia_ufes/calcular_fo_ufes.py --atualizar-alegre --excel",
-  "commit": "aa7ecf6b7494b29bd0da3355b6a6d071919b8869",
-  "codigo_alterado_desde_o_commit": "M data/pacotes_instancias/README.md\n M outputs/ufes/referencia_ufes/calcular_fo_ufes.py\n M outputs/ufes/referencia_ufes/conferencia/ajustes_alegre.csv\n M timetable/experiments/referencia_ufes/alegre.py\n M timetable/experiments/referencia_ufes/manual_txt.py",
+  "commit": "bcdaa27c8f2a0dce687556d7efa15d9b4e4858e0",
+  "codigo_alterado_desde_o_commit": "nenhum",
   "assinatura_modelo": "17aae9407d141d5b2e8ab6c34e9f4fedf2ebdbcf67da7d135fec17c5c98bde6e",
   "python": "3.11.9",
   "plataforma": "Windows-10-10.0.26300-SP0",
@@ -445,8 +445,8 @@
     "outputs/ufes/referencia_ufes/excel/UFES_VIX_20252.xlsx": "1bdaeefdc3c6a2b2832415ccec92d1a54c5e9bebef0d21a1e250307d7cabae06",
     "outputs/ufes/referencia_ufes/excel/UFES_VIX_20261.xlsx": "86dc6f7a2f3136d8c92c20e57e0d20da6f3e8670283ce83cc0a3ce8f5454c984",
     "outputs/ufes/referencia_ufes/excel/UFES_VIX_20262.xlsx": "e8fe0b414993d104beddcf5b76052e675f81ceae0b91fb6abc774087608a06ee",
-    "outputs/ufes/referencia_ufes/excel/UFES_ALG_20232.xlsx": "d6da1718690c2fffc723616219fd3225c2b5c46844a3fc41af96312a942e40b6",
-    "outputs/ufes/referencia_ufes/excel/UFES_ALG_20241.xlsx": "e24aeb221182e76953d8590e79461e859fa80e2779cb4d460ce0518c66d7a136"
+    "outputs/ufes/referencia_ufes/excel/UFES_ALG_20232.xlsx": "52c9b10f3123f2933d0d947a3198ae6cff89f2e66c68a1f9e2d02906bc9d385f",
+    "outputs/ufes/referencia_ufes/excel/UFES_ALG_20241.xlsx": "76f012f2418f8865c67e5e7f58e0800d0b3e876a40dad520144bbb32d7c926a0"
   },
   "publicacao": {
     "outputs/ufes/referencia_ufes/resultados/valores_manual.tex": "b2690de4ce2ad6dc1c6ae106424ed6720782430eb246dcac87c354283e3cfde7",

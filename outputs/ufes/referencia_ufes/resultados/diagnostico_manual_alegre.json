@@ -1,6 +1,6 @@
 {
   "tipo": "diagnostico_grade_manual_ufes",
-  "commit_base": "aa7ecf6b7494b29bd0da3355b6a6d071919b8869",
+  "commit_base": "bcdaa27c8f2a0dce687556d7efa15d9b4e4858e0",
   "python": "3.11.9",
   "maquina": "Brisingr",
   "modelo_sha256": "17aae9407d141d5b2e8ab6c34e9f4fedf2ebdbcf67da7d135fec17c5c98bde6e",
