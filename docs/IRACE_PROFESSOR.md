@@ -1,84 +1,71 @@
-# Rodar o irace da UFES no Ubuntu
+# Rodar a campanha UFES com reserva docente no Ubuntu
 
-O experimento sintoniza o ALNS e o BRKGA de uma chave nas seis instâncias de treino.
-Abra o terminal do Ubuntu 22.04, 24.04 ou 26.04 (x86-64) em uma pasta onde possa
-guardar o projeto e os resultados.
+Professor, esta campanha compara ALNS e BRKGA nas grades de Alegre e Vitória com a
+regra de reserva docente. A previsão é de **cerca de 10 dias**, com limite de **14 dias
+corridos**. Uma consulta por dia é suficiente.
 
-## 1. Clonar ou atualizar o repositório
+## 1. Baixar a campanha
 
-Se já tem a pasta `PTH` e a campanha ainda não começou, entre nela e atualize a versão.
-
-```bash
-git fetch origin tag irace-ufes-14dias-python && git switch --detach irace-ufes-14dias-python
-```
-
-Na primeira instalação, use este comando para criar a pasta `PTH` e entrar nela.
+No contêiner Ubuntu do Labotim, entre na pasta `PTH` usada na coleta anterior.
+Execute este bloco uma vez. Ele cria a pasta `PTH-reserva` ao lado de `PTH` e
+copia a versão da campanha que será usada até o fim.
 
 ```bash
-git clone --branch irace-ufes-14dias-python https://github.com/VitordsAmorim/Problema-de-Tabela-Horario.git PTH && cd PTH
+git fetch origin main &&
+mkdir ../PTH-reserva &&
+git archive dcf68c1cc09f421b62852d77f908bd1624dd5b16 campanha_ufes_reserva_docente | tar -x -C ../PTH-reserva &&
+cd ../PTH-reserva
 ```
 
-Se faltar o Git, rode `sudo apt-get update && sudo apt-get install -y git ca-certificates`
-e repita a clonagem. Como `root`, omita o `sudo`.
-
-## 2. Instalar as dependências
+Se precisar baixar o repositório pela primeira vez, escolha uma pasta persistente no
+contêiner, rode o comando abaixo e depois execute o bloco acima.
 
 ```bash
-bash scripts/manutencao/preparar_irace_professor.sh
+git clone --branch main --single-branch https://github.com/VitordsAmorim/Problema-de-Tabela-Horario.git PTH && cd PTH
 ```
 
-O preparo usa `sudo` ou `root` para instalar os pacotes do Ubuntu, cria a `.venv` com
-Python 3.11.9 e instala R 4.6.1, irace 4.4.3 e o compilador C++.
-Prossiga quando aparecer **“Seis grades conferidas”**.
+## 2. Preparar o ambiente
 
-<details>
-<summary>Alternativa: instalar manualmente com pip e R</summary>
-
-Use esta opção se o servidor já oferece **CPython 3.11.9** (`python3.11`, com `venv` e
-`pip`) e **R 4.6.1** (`Rscript`). A compilação e a execução também usam `make`, `g++`,
-`gfortran` e `tini`. Se essas ferramentas estiverem disponíveis, basta ter permissão de
-escrita na pasta `PTH`. Para um Ubuntu recém-instalado, use o preparo automático acima.
-
-Na pasta `PTH`, cole o bloco abaixo. Ele instala os pacotes Python nas versões do projeto,
-prepara o irace 4.4.3 e confere o ambiente e as seis grades de treino.
+Use o contêiner com Python 3 e `venv`, g++ e R 4.6.1 da coleta anterior. A campanha
+também usa `screen` para a sessão SSH e LaTeX para gerar os dois PDFs. Se essas
+ferramentas faltarem, instale-as no contêiner (como `root`, omita `sudo`).
 
 ```bash
-(
-  set -e
-  if [ ! -e .venv ]; then python3.11 -m venv .venv; fi
-  .venv/bin/python -I -c 'import sys
-if sys.implementation.name != "cpython" or sys.version_info[:3] != (3, 11, 9):
-    sys.exit("A .venv precisa usar CPython 3.11.9.")'
-  .venv/bin/python -m pip install -r requirements-lock.txt
-  .venv/bin/python -m pip install --no-deps -e .
-  .venv/bin/python -m pip check
-
-  if [ -z "${TT_RSCRIPT:-}" ] && [ -x /opt/R/4.6.1/bin/Rscript ]; then
-    export TT_RSCRIPT=/opt/R/4.6.1/bin/Rscript
-  fi
-  export R_LIBS_USER="$PWD/.venv/R-library"
-  "${TT_RSCRIPT:-Rscript}" --vanilla scripts/manutencao/instalar_irace_professor.R
-  python3 scripts/experimentos/rodar_irace.py conferir
-)
+sudo apt-get update && sudo apt-get install -y screen latexmk lmodern \
+  texlive-lang-portuguese texlive-latex-extra texlive-fonts-recommended \
+  texlive-fonts-extra texlive-publishers
 ```
 
-Quando aparecer **“Seis grades conferidas”**, siga para a etapa 3.
-
-</details>
-
-## 3. Rodar o experimento com Python
+Na pasta `PTH-reserva`, execute o preparo.
 
 ```bash
-python3 scripts/experimentos/rodar_irace.py
+bash campanha_ufes_reserva_docente/preparar.sh
 ```
 
-O comando usa a `.venv` automaticamente e roda os dois métodos em sequência.
-Deixe a sessão aberta e a máquina ligada e acordada durante a coleta, que pode levar até 14 dias.
+O preparo instala o Python 3.11.9 e o irace 4.4.3 no ambiente da campanha e testa
+a compilação dos PDFs. Prossiga quando aparecer **“Pacote, instâncias, versões,
+orçamento do irace e API C++ conferidos.”**
 
-Ao terminar, envie **`PTH/outputs/ufes/alns/irace/professor_14dias_entrega.zip`**.
-O ZIP reúne os resultados e os tempos dos dois métodos.
+## 3. Iniciar a campanha e acompanhar
 
-Para acompanhar de outro terminal, entre na pasta `PTH` e rode
-`python3 scripts/experimentos/rodar_irace.py status`. Se a coleta parar, repita o
-comando da etapa 3 na mesma pasta e no mesmo ambiente para retomar dentro do prazo original.
-Para entregar resultados parciais após a parada, use `python3 scripts/experimentos/rodar_irace.py empacotar`.
+Na mesma pasta, inicie a campanha em uma sessão `screen`.
+
+```bash
+screen -S reserva-docente bash campanha_ufes_reserva_docente/iniciar.sh
+```
+
+Quando a primeira etapa começar, pressione **Ctrl+A** e depois **D**. Pode fechar
+o SSH. Mantenha o contêiner em execução. Para voltar à tela, entre no mesmo
+contêiner e rode `screen -r reserva-docente`.
+
+Para consultar o andamento de outro terminal, rode o comando abaixo em `PTH-reserva`.
+
+```bash
+python3 campanha_ufes_reserva_docente/rodar.py status
+```
+
+Se o processo parar, repita o comando de início na mesma pasta. Ele retoma pelos
+registros já concluídos, dentro da janela original de 14 dias.
+
+Quando aparecer **“Campanha concluída”**, envie o arquivo
+**`PTH-reserva/campanha_ufes_reserva_docente/outputs/entrega_ufes.zip`**.

@@ -199,7 +199,7 @@ de novas buscas termina 6 h antes do fim da janela. Uma entrega parcial identifi
 as rodadas e os resultados disponíveis. A escolha de parâmetros usa dados de treino.
 A avaliação final das configurações é uma etapa separada.
 [Perfil e sementes](../config/ufes/irace_professor_14dias.json) ·
-[Clonagem, instalação e execução no Ubuntu](IRACE_PROFESSOR.md).
+[Guia usado na sintonia de 14 dias](https://github.com/VitordsAmorim/Problema-de-Tabela-Horario/blob/irace-ufes-14dias-python/docs/IRACE_PROFESSOR.md).
 
 ### Sequência de cinco dias por método na VIX
 

@@ -16,14 +16,13 @@ Entrada: `python -m timetable.cli --problema ufes|itc --metodo alns|brkga|milp`.
 ALNS exige inicial salva e validada. Ambiente experimental: Python 3.11.9 na `.venv`,
 `requirements-lock.txt` e `PYTHONHASHSEED=0`; sintonia: R 4.6.1 e irace 4.4.3.
 
-## Experimento de 14 dias na UFES
+## Campanha UFES com reserva docente
 
-[Guia do professor para rodar com Python no Ubuntu](docs/IRACE_PROFESSOR.md)
-
-Um comando prepara o ambiente e outro inicia a sintonia do ALNS e do BRKGA de uma
-chave. Ao final, o professor envia um único ZIP com os resultados e tempos.
+O [guia do professor para o Ubuntu do Labotim](docs/IRACE_PROFESSOR.md) traz os
+comandos para preparar o contêiner, executar a campanha em `screen` e acompanhar
+o progresso. Ao final, um único ZIP reúne os resultados de ALNS e BRKGA.
 Os orçamentos, as sementes e as instâncias estão no
-[protocolo da campanha](docs/EXPERIMENTOS.md#sintonia-de-14-dias-no-computador-da-ufes).
+[protocolo da reserva docente](campanha_ufes_reserva_docente/README.md#protocolo).
 
 ## Organização
 
