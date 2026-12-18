@@ -6,6 +6,10 @@
 seleção de uma chave já estão na Brisingr. A coleta terminou sem vencedora
 elegível. O autor aprovou refazer o treino de uma chave com RCL 3–8.
 Preservar o checkout atual da VIX até a liberação da máquina (itens 7c e 7g).
+Às 00h27 de 18/12/2026 (Brasília), a VIX confirmou 526/630 buscas concluídas, zero erros e
+36/36 grades factíveis em `comp05`. O observador da transição para `0166e80d` estava ativo
+com PID 22740. A [fila pós-treino](campanha_iccsa/04-avaliacao.md#continuação-na-vix)
+usa outra revisão após o encerramento do treino RCL 3–8.
 
 Este é o arquivo único para acompanhar o que falta. Cada caixa indica a etapa em
 que precisa ser fechada e a evidência necessária. Os cinco [guias da campanha](campanha_iccsa/README.md)
@@ -135,14 +139,14 @@ recibos. Ao fechar um item, registrar aqui a decisão e a revisão, o teste ou o
   comparar o ALNS `r02_elite004` e o BRKGA de uma chave `r02_elite002` da VIX
   com as respectivas vencedoras do professor, ambas chamadas `r02_elite002`.
   Identificar cada configuração pela campanha e pelo hash dos parâmetros.
-  Proposta para as seis instâncias de treino da UFES, com dez sementes inéditas
-  comuns às quatro configurações e 480 s por busca na mesma máquina, totalizando
-  240 buscas e 32 h nominais. Fixar antes da coleta o critério de escolha e conferir
-  cobertura, FO pareada e dispersão por instância, em especial em `ALG_20251`.
+  O autor aprovou 240 buscas a 480 s, com dez sementes comuns nas seis instâncias.
+  Comparar cobertura e depois as medianas pareadas por instância. Prosseguir se ambos
+  os métodos elegerem a mesma campanha. Empate ou divergência devolve a escolha ao autor.
+  [Critério prospectivo](campanha_iccsa/02-piloto-ufes.md#escolha-da-campanha-e-do-prazo-no-treino).
   A comparação serve apenas à decisão interna do autor sobre qual campanha levar
   ao artigo. Registrar a escolha antes de abrir as seis reservadas da UFES.
-  A [fila atual](../timetable/experiments/fila_iccsa.py) avalia a UFES antes do ITC
-  no comando `avaliacao`. Conferir a ordem antes de disparar os testes oficiais.
+  A [continuação](../timetable/experiments/continuidade_iccsa.py) congela os cinco
+  planos oficiais antes de executar a UFES e depois o ITC.
   [Estudo do professor](EXPERIMENTOS.md#sintonia-de-14-dias-no-computador-da-ufes) · [Piloto UFES](campanha_iccsa/02-piloto-ufes.md).
 - [ ] **7g. Repetir a sintonia e a seleção somente do BRKGA de uma chave no ITC.**
   A decisão está tomada e a execução continua pendente. Elevar o mínimo da lista
@@ -156,10 +160,9 @@ recibos. Ao fechar um item, registrar aqui a decisão e a revisão, o teste ou o
   das três seleções sem retomar as campanhas antigas em revisão diferente.
   [Conferência e execução](campanha_iccsa/README.md#novo-treino-de-uma-chave-no-itc).
 - [ ] **7h. Reavaliar o limite de tempo da UFES no treino.** Nas seis instâncias
-  de treino, observar as buscas além de 480 s. Definir os marcos e o critério de
-  ganho relevante antes da coleta. Comparar cobertura e redução de custo entre
-  marcos na mesma busca, por método e instância. Manter as reservadas fora da
-  escolha. **Fecha com** o limite comum justificado e os planos conferidos antes
+  de treino, medir as 36 trajetórias aprovadas até 960 s. Comparar 480, 720 e 960 s
+  pela cobertura e pelo ganho mediano de pelo menos 5% em duas instâncias para um
+  mesmo método, conforme a regra do guia de treino. **Fecha com** o limite comum justificado e os planos conferidos antes
   da avaliação. Os 480 s continuam como referência do [piloto](campanha_iccsa/02-piloto-ufes.md).
 - [ ] **8. Consolidar as configurações definitivas e congelar os planos (essencial).** Registrar as
   três configurações selecionadas no ITC, o custo de construção medido na VIX, as iniciais

@@ -22,6 +22,15 @@ a depender apenas dos resultados das metaheurísticas e das referências manuais
 O planejamento detalha as horas de busca para cada um dos três tempos finais.
 [Protocolo e estimativa](campanha_ufes_reserva_docente/README.md#estimativa-de-duração).
 
+## 18/12/2026 — Escolha da campanha e do prazo antes dos testes oficiais
+
+O autor aprovou comparar quatro elites no treino UFES a 480 s. A fila exige que
+ALNS e BRKGA favoreçam a mesma campanha antes de avaliar o prazo de 480, 720 ou
+960 s em um lote independente. A avaliação ITC passa a conferir as seleções
+originais de ALNS e duas chaves e a seleção revisada de uma chave pelos recibos.
+As 330 buscas oficiais usam os cinco planos congelados após essas decisões.
+[Protocolo e execução](docs/campanha_iccsa/04-avaliacao.md#continuação-na-vix).
+
 ## 17/12/2026 — Artigo do ICCSA 2027 no COA
 
 O autor escolheu o workshop [Computational Optimization and Applications](https://iccsa.org/workshops)

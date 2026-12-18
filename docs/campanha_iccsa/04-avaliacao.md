@@ -8,7 +8,7 @@ As configurações, os prazos, os contrastes e a análise devem estar congelados
 
 | Problema e métodos | Instâncias reservadas | Sementes por instância e método | Buscas | Prazo total por busca | Tempo nominal |
 |---|---|---:|---:|---:|---:|
-| UFES · ALNS reativo e BRKGA de uma chave | 2025/2, 2026/1 e 2026/2 em Alegre e Vitória | 10 | 120 | 480 s (estimativa) | 16 h |
+| UFES · ALNS reativo e BRKGA de uma chave | 2025/2, 2026/1 e 2026/2 em Alegre e Vitória | 10 | 120 | 480, 720 ou 960 s conforme treino | 16, 24 ou 32 h |
 | ITC · ALNS reativo e BRKGA de uma chave | `comp15`–`comp21` | 10 | 140 | 78 s | 3 h 02 min |
 | ITC · BRKGA de duas chaves, adicional | As mesmas sete | 10 | 70 | 78 s | 1 h 31 min |
 | **ITC completo** | **7** | **10** | **210** | **78 s** | **4 h 33 min** |
@@ -18,6 +18,36 @@ Com a referência de 480 s do piloto da UFES, as duas coletas oficiais somariam
 certificação e gravação. No ITC, reutilizar as mesmas 70 execuções do BRKGA de uma chave
 nos dois contrastes. Em cada problema, registrar dez sementes de busca inéditas,
 distintas entre si e das etapas anteriores, e aplicar a mesma lista aos métodos.
+
+## Continuação na VIX
+
+A seleção de duas chaves termina na revisão `b61c3076`. Após conferir o processo,
+os 630 recibos e o resumo, o novo treino de uma chave usa a revisão publicada
+`0166e80d4177798a76a5ee71f4211836beb43e56` e o executor
+`timetable.experiments.revisao_comp05 executar`. A lista de arquivos da transição
+foi congelada nessa revisão. Avançar a branch para cada revisão indicada ocorre
+somente quando a coleta precedente já encerrou e a VIX está livre.
+
+Após a seleção revisada de uma chave, a revisão da continuação executa os dois
+[lotes de treino UFES](02-piloto-ufes.md#escolha-da-campanha-e-do-prazo-no-treino).
+A avaliação requer acordo entre as origens UFES e uma vencedora única com 70/70
+grades factíveis em cada uma das três seleções ITC. O braço de uma chave usa o
+racing e a seleção com RCL de 3 a 8. ALNS e duas chaves usam seus resultados
+originais. A fila verifica as reservas de sementes e a procedência, congela
+os cinco planos e executa primeiro a UFES e depois o ITC. Cada matriz passa
+pela certificação das grades e dos recibos.
+
+Na raiz do checkout da VIX, o comando a seguir mostra a última etapa registrada.
+Com a fila encerrada ou interrompida, `executar` na mesma revisão retoma pelos
+recibos. Uma decisão inconclusiva fica registrada para o autor.
+
+```cmd
+.venv\Scripts\python.exe -B -m timetable.experiments.continuidade_iccsa status
+```
+
+O estado fica em `outputs/ufes/alns/campanhas/iccsa2027_continuidade_vix/estado.json`.
+O arquivo `planos_finais.json` na mesma pasta identifica pelos hashes as cinco
+matrizes que serão executadas. [Coordenador](../../timetable/experiments/continuidade_iccsa.py).
 
 ## Avaliação prospectiva da UFES
 
@@ -40,14 +70,11 @@ A mesma decisão acompanha os dois planos UFES. As sementes da comparação de h
 ficam excluídas da avaliação. [Decisão e regra térmica](02-piloto-ufes.md) ·
 [Dez sementes UFES](../../config/ufes/iccsa_avaliacao.json).
 
-Com as referências das seis reservadas medidas na VIX, a fila monta os dois planos.
-Também se pode gerar cada plano sem executar buscas com
-`python -m timetable.experiments.comparacao.cli final-ufes-iccsa --metodo METODO --nome NOME --entradas REFERENCIAS.json --decisao DECISAO.json --saida PLANO.json`.
-O argumento `--entradas` recebe o dicionário por instância devolvido pela preparação
-das referências. Cada plano preserva a ficha e o orçamento de origem da elite
-(`r02_elite004` a 180 s no ALNS e `r02_elite002` a 600 s no BRKGA).
-O prazo da nova comparação vem da decisão registrada após o piloto.
-[Gerador e conferência dos planos](../../timetable/experiments/comparacao/avaliacao_ufes_iccsa.py).
+Na continuação, o treino de origens e prazo fornece a decisão dos dois planos
+UFES. A preparação mede as referências das seis reservadas na VIX, conserva a
+identidade da origem escolhida e confere os dois resultados de treino. A decisão
+original do piloto continua identificada para consulta.
+[Gerador após o treino](../../timetable/experiments/comparacao/final_treino_ufes_iccsa.py).
 
 ## Identificação e ordem das buscas
 

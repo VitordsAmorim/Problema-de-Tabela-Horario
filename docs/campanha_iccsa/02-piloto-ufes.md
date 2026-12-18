@@ -164,3 +164,34 @@ Todas as buscas chegaram à temperatura mínima dentro do prazo. Dobrar H adiou
 esse instante de 167,74 s para 338,89 s em mediana, sem o ganho de FO exigido pela
 regra de treino. Os 18 pares e os marcos individuais permitem conferir a decisão.
 [Dados do estudo térmico](../../outputs/acervo/ufes/derivados/pos_pilotos_iccsa_vix/selecionados/horizontes_ufes.json).
+
+## Escolha da campanha e do prazo no treino
+
+Em 18/12/2026, o autor aprovou dois lotes sequenciais nas seis instâncias de treino
+da UFES. No primeiro, comparar as elites da VIX e do professor no ALNS e no BRKGA
+de uma chave. São 240 buscas a 480 s, com dez sementes comuns (76384101–76384110)
+e alternância da ordem das quatro configurações. Cada uma tem a procedência e o
+hash dos parâmetros registrados. Medir na VIX o custo das mesmas iniciais e manter
+o horizonte do ALNS em 4.757. O orçamento nominal do lote é de 32 horas.
+
+Em cada método, vence a origem com mais grades factíveis nas 60 buscas. Se as
+coberturas empatarem, calcular em cada instância a mediana das diferenças pareadas
+de FO (professor menos VIX), usando as sementes em que as duas grades são factíveis.
+Cada instância conta uma vez. Vence a origem favorecida em mais instâncias.
+Mediana zero é empate naquela instância. Se faltar um par factível em alguma
+instância para esse desempate, houver empate na contagem ou os métodos escolherem
+origens diferentes, a fila registra o resultado e aguarda a decisão do autor.
+
+Havendo acordo, a mesma campanha fornece as duas elites do segundo lote.
+São 36 buscas a 960 s, com três outras sementes comuns (76384201–76384203),
+totalizando 9 h 36 min nominais. Para cada método e instância, comparar o ganho
+entre 480 e 720 s e entre 720 e 960 s na mesma trajetória. O intervalo qualifica
+a instância se a cobertura aumentar ou se a redução percentual mediana da FO for
+de pelo menos 5%, com ao menos dois pares com FO inicial positiva para essa mediana.
+O prazo comum é o último marco que qualificar pelo menos duas instâncias para um
+mesmo método. Se nenhum intervalo atender ao critério, adotar 480 s. Os recibos
+preservam os dados por instância e semente.
+
+[Elites do professor](../../config/ufes/iccsa_elites_professor.json) ·
+[Executor do treino](../../timetable/experiments/treino_ufes_iccsa.py) ·
+[Continuação e avaliação oficial](04-avaliacao.md#continuação-na-vix).

@@ -64,9 +64,10 @@ com os pilotos estão no [histórico da revisão](01-preparacao.md#ordem-de-exec
 A [revisão de comp05](03-sintonia-itc.md#revisão-de-uma-chave-após-comp05) substitui
 apenas a próxima sintonia e seleção de uma chave. Aguardar o encerramento da
 seleção de duas chaves em `b61c3076`, conferir seus 630 recibos, o resumo e a
-ausência de processos de busca. Só depois, com a VIX livre, sincronizar a revisão
-publicada de `development` e preservar as pastas originais, a DLL, a venv e os
-recibos de transição. A nova coleta usa a calibração original da VIX.
+ausência de processos de busca. Com a VIX livre, avançar a `development` até
+`0166e80d4177798a76a5ee71f4211836beb43e56`, revisão publicada que corresponde à
+tabela de transição. Preservar as pastas originais, a DLL, a venv e os recibos
+de transição. A nova coleta usa a calibração original da VIX.
 
 Conferir o ambiente, as origens, o orçamento e as reservas no CMD, sem iniciar buscas.
 
@@ -93,7 +94,8 @@ operacionais. A quantidade efetiva depende das novas elites.
 O [executor](../../timetable/experiments/revisao_comp05.py) recusa buscas fora
 da VIX. O modo `conferir` da Brisingr valida os planos e o cenário R local.
 O comando antigo `pos_pilotos_iccsa avaliacao` aponta para a seleção inconclusiva.
-Manter o teste fechado até validar a nova escolha e integrar as três procedências.
+Após encerrar o treino revisado, a [continuação da campanha](04-avaliacao.md#continuação-na-vix)
+conduz o treino da UFES e verifica as três seleções antes de abrir as reservadas.
 
 ## Instâncias e escolha de parâmetros
 

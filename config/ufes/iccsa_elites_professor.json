@@ -1,0 +1,64 @@
+{
+  "entrega_sha256": "8a879f1d9d87c20e9a6feb0982f734d5913fd8a46f944d28185b2da918801a63",
+  "elites": {
+    "alns": {
+      "campanha": "professor_14dias_alns_selecao",
+      "revisao": "1ebd5862c7e7b1ad7fdc273c755ee73d6759eb6c",
+      "maquina": "13acca835e31",
+      "orcamento_sintonia_s": 180,
+      "arquivos": {
+        "outputs/ufes/alns/irace/professor_14dias_alns/selecao/manifesto.json": "ee319a1376369163c9d0e71e2706242d3d28941b53788227b26b465a117d145a",
+        "outputs/ufes/alns/irace/professor_14dias_alns/selecao/resumo.json": "bc84cb81ba241872aeca26e8da0b5d84e1cdea3d72fcf9524714bc704a2aea90"
+      },
+      "configuracao": {
+        "id": "r02_elite002",
+        "parametros": {
+          "avaliacao_incremental": true,
+          "debug": false,
+          "destroy_beta": 1.0,
+          "destroy_kappa": 5.065525,
+          "destroy_limit_decrescente": false,
+          "destroy_ops_ativos": null,
+          "fracao_destroy": 0.147577,
+          "minimo_destroy": 3,
+          "penalidade_adaptativa": false,
+          "penalidade_nao_alocada": 2661.286724,
+          "reheat_ativo": false,
+          "repair_k_regret": 6,
+          "repair_noise_insercao": 0.005104,
+          "repair_noise_prioridade": 12,
+          "repair_ops_ativos": null,
+          "repair_p_max_noise": null,
+          "selecao_operador": "selecao_reativa",
+          "selecao_reativa_b": 113,
+          "selecao_reativa_delta": 8.374111,
+          "temperatura_inicial": 295.83094,
+          "temperatura_minima": 0.138051,
+          "worst_sample_size": 43
+        }
+      },
+      "parametros_sha256": "0ee541bbba9b5b8662052f0988d6167cf725dd6678c484140936642dc039422c"
+    },
+    "brkga": {
+      "campanha": "professor_14dias_brkga_selecao",
+      "revisao": "1ebd5862c7e7b1ad7fdc273c755ee73d6759eb6c",
+      "maquina": "13acca835e31",
+      "orcamento_sintonia_s": 180,
+      "arquivos": {
+        "outputs/ufes/brkga/irace/professor_14dias_brkga/selecao/manifesto.json": "f113dfdc85e3fed362901ac3599008f3b8a56867af2b9cf01e46994908a797b0",
+        "outputs/ufes/brkga/irace/professor_14dias_brkga/selecao/resumo.json": "a2bbf1e308bf114ff2a5679fcddb6f521be13a61a517120ab2cb0c971168f955"
+      },
+      "configuracao": {
+        "id": "r02_elite002",
+        "parametros": {
+          "fracao_elite": 0.2973,
+          "fracao_mutantes": 0.1399,
+          "populacao": 32,
+          "probabilidade_elite": 0.5987,
+          "rcl_tamanho": 2
+        }
+      },
+      "parametros_sha256": "6019192a020952daf78fd496761c94d0695dd0ea0c3a3654a8409a2de342faae"
+    }
+  }
+}
