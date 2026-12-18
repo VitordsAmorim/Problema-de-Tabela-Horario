@@ -1,0 +1,84 @@
+{
+  "itc": {
+    "fonte": "outputs/acervo/ufes/derivados/pos_pilotos_iccsa_vix/selecionados/racing_duas_chaves_selecao_alns_itc.json",
+    "sha256": "e953b92cdc8ac0ff9af64bd361a9562470a946d2938ec5b0ae2025d54f4b6d2c",
+    "elite": "r01_elite004",
+    "parametros": {
+      "destroy_fracao_min": 0.02,
+      "destroy_fracao_max": 0.0595,
+      "destroy_kappa": 4.4062,
+      "regret_k": 8,
+      "ruido": 0.1361,
+      "selecao_reativa_b": 68,
+      "selecao_reativa_delta": 1.7116,
+      "temperatura_inicial": 82.8764,
+      "temperatura_minima": 0.258,
+      "penalidade_nao_alocada": 2173.5308,
+      "verificar_cada": 25,
+      "destroy_ops": [
+        "random_destroy",
+        "worst_destroy",
+        "worst_curso_destroy",
+        "related_destroy",
+        "random_penalty_destroy",
+        "random_period_destroy",
+        "room_day_destroy",
+        "isolation_capacity_destroy",
+        "spread_stability_destroy",
+        "curriculum_destroy",
+        "teacher_destroy",
+        "unassigned_focused_destroy"
+      ],
+      "repair_ops": [
+        "greedy_repair",
+        "best_insertion_repair",
+        "regret_repair",
+        "greedy_noise_repair",
+        "regret_noise_repair"
+      ]
+    },
+    "horizonte": 5738
+  },
+  "ufes": {
+    "fonte": "config/ufes/alns_r02_brisingr.json",
+    "sha256": "cdc4c9f284f9d28108e4a501c53b6fafa3a0adcc17bc112d405c0e14fae2f1c3",
+    "elite": "r02_elite004",
+    "parametros": {
+      "avaliacao_incremental": true,
+      "debug": false,
+      "destroy_beta": 1.0,
+      "destroy_kappa": 4.081251,
+      "destroy_limit_decrescente": false,
+      "destroy_ops_ativos": null,
+      "fracao_destroy": 0.163563,
+      "minimo_destroy": 3,
+      "penalidade_adaptativa": false,
+      "penalidade_nao_alocada": 1584.037399,
+      "reheat_ativo": false,
+      "repair_k_regret": 3,
+      "repair_noise_insercao": 0.004885,
+      "repair_noise_prioridade": 8,
+      "repair_ops_ativos": null,
+      "repair_p_max_noise": null,
+      "selecao_operador": "selecao_reativa",
+      "selecao_reativa_b": 93,
+      "selecao_reativa_delta": 11.282131,
+      "temperatura_inicial": 30.362505,
+      "temperatura_minima": 1.895995,
+      "worst_sample_size": 37
+    },
+    "horizonte": 4757
+  },
+  "otimos_ufes": {
+    "fonte": "Artigo_Dissertacao/tabelas/resultados_milp_ufes.tex",
+    "sha256": "0772ebc19c9d9ba6001677583c28b62bde7b68714644c09ea2c2ed03470c4168",
+    "valores": {
+      "ALG_20232": 1290,
+      "ALG_20241": 115,
+      "ALG_20251": 715,
+      "VIX_20232": 125,
+      "VIX_20241": 20,
+      "VIX_20251": 515
+    }
+  }
+}

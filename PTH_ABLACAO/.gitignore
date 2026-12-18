@@ -1,0 +1,10 @@
+.tmp/
+.venv/
+motor/
+outputs/
+__pycache__/
+*.zip
+*.tmpzip
+benchmark/*
+!benchmark/LEIA-ME.txt
+integridade.json

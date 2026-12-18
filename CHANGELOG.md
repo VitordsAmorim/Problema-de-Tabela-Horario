@@ -13,6 +13,15 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 18/12/2026 — Ablação do ALNS na VIX após a fila do ICCSA
+
+O autor destinou a VIXNBK235659 à ablação depois do treino e da seleção revisados
+do ITC, dos dois lotes de treino UFES e da certificação das 330 buscas oficiais.
+A reserva docente permanece independente no servidor da UFES. O pacote da ablação
+mede o benchmark do ITC duas vezes na VIX antes do piloto. Se ambas as medições
+repetirem os 78 s históricos, as 36 buscas do piloto e as 1.200 do estudo somarão
+68 h 59 min 24 s nominais. [Protocolo de ablação](PTH_ABLACAO/README.md).
+
 ## 18/12/2026 — Campanha UFES com reserva docente concentrada em ALNS e BRKGA
 
 O autor dispensou novas execuções de CPLEX e HiGHS no computador da UFES em razão

@@ -1,0 +1,14 @@
+O executável oficial do ITC-2007 está na VIX, junto de seus arquivos auxiliares.
+Na raiz do repositório da VIX, use o Prompt de Comando para indicar seu caminho:
+set "ITC_BENCHMARK=%CD%\..\Timetabling\benchmark_machine\benchmark_my_windows_machine.exe"
+
+Também é possível colocar nesta pasta a cópia completa do programa com os auxiliares.
+Com ITC_BENCHMARK vazia, o lançador procura um único benchmark_my_windows_machine.exe
+em benchmark/ e seus subdiretórios.
+
+Com a fila liberada, a campanha executa o benchmark duas vezes. As duas saídas têm
+de informar o mesmo limite em segundos. O resultado e o SHA-256 do executável ficam
+em outputs/ablacao_vix_01/benchmark.json. Os 78 segundos medidos anteriormente na
+VIX servem para estimar a duração.
+
+Origem do benchmark: https://www.eeecs.qub.ac.uk/itc2007/index_files/gettingstarted.htm

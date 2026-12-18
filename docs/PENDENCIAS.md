@@ -11,6 +11,12 @@ Preservar o checkout atual da VIX até a liberação da máquina (itens 7c e 7g)
 com PID 22740. A [fila pós-treino](campanha_iccsa/04-avaliacao.md#continuação-na-vix)
 usa outra revisão após o encerramento do treino RCL 3–8.
 
+**Próxima coleta na VIX após a fila atual.** O autor destinou a VIXNBK235659 à
+ablação do ALNS (item 9d) após o treino e a seleção revisados de uma chave no ITC,
+os dois lotes de treino UFES e as 330 buscas oficiais UFES e ITC com sua certificação.
+Uma interrupção ou uma decisão inconclusiva mantém a fila pendente. A campanha de
+reserva docente no servidor da UFES segue de forma independente.
+
 Este é o arquivo único para acompanhar o que falta. Cada caixa indica a etapa em
 que precisa ser fechada e a evidência necessária. Os cinco [guias da campanha](campanha_iccsa/README.md)
 descrevem como executar cada etapa. Os resultados de treino e de teste terão seus próprios
@@ -217,10 +223,115 @@ recibos. Ao fechar um item, registrar aqui a decisão e a revisão, o teste ou o
 - [ ] **9c. Atualizar a magnitude dos efeitos (essencial).** Relatar diferenças
   pareadas em pontos, reduções percentuais quando definidas, dispersão, distância
   ao ótimo e significado prático das parcelas por instância na avaliação oficial.
-- [ ] **9d. Avaliar isoladamente a estratégia reativa (muito desejável).**
-  Planejar um estudo controlado no treino em que só mude a regra de seleção dos
-  operadores. Fixar iniciais, operadores, sementes, orçamento e ambiente. A comparação
-  entre ALNS e BRKGA mede os métodos completos.
+- [ ] **9d. Estudo de ablação do ALNS na VIX após a fila do ICCSA.**
+  **Implementado em [PTH_ABLACAO](../PTH_ABLACAO/README.md). Coleta pendente.**
+  A pasta contém lançadores, plano, testes e montador próprios. O pacote portátil
+  usa o motor da revisão `0a29b5f4` com alterações locais somente na cópia do estudo.
+  Executar em pasta própria quando a VIX concluir a fila atual, incluindo a certificação
+  das 330 buscas oficiais (item 8.1). A reserva docente no servidor da UFES tem calendário
+  e resultados próprios. Se o algoritmo mudar antes da transferência, revisar a
+  base explicitamente, remontar e validar de novo. Não misturar revisões ou máquinas.
+
+  **Desenho fatorial 3 × 2, sem nova sintonia com irace.** Comparar a seleção reativa
+  com a uniforme e a inspirada em Kiefer. Medir o efeito do reaquecimento em cada
+  seletor e verificar se o ganho muda conforme a estratégia de seleção.
+
+  | Seleção de remoção e reparo | Sem reaquecimento | Com reaquecimento |
+  |---|---|---|
+  | Uniforme | U | U+ |
+  | Adaptativa inspirada em Kiefer | K | K+ |
+  | Reativa proposta | R (controle atual) | R+ |
+
+  **Instâncias e tempo estimado.** Usar apenas `comp01`–`comp14` no ITC e
+  `ALG_20232`, `ALG_20241`, `ALG_20251`, `VIX_20232`, `VIX_20241` e `VIX_20251`
+  na UFES. Usar dez sementes de busca inéditas por instância, comuns às seis variantes.
+  Alternar a ordem por bloco de instância e semente com seis ordens de Williams.
+
+  | Treino | Instâncias × variantes × sementes | Buscas | Limite por busca | Tempo nominal |
+  |---|---|---:|---:|---:|
+  | ITC-2007 | 14 × 6 × 10 | 840 | 78 s provisórios | 18 h 12 min |
+  | UFES | 6 × 6 × 10 | 360 | 480 s | 48 h |
+  | Total | 20 × 6 × 10 | 1.200 | | **66 h 12 min** |
+
+  Na VIX, as duas medições anteriores do benchmark oficial do ITC deram 78 s. O
+  pacote exige duas novas medições locais concordantes para fixar o limite do estudo.
+  A 78 s, o piloto em `comp05` e `ALG_20251` acrescenta 36 buscas e 2 h 47 min 24 s.
+  Piloto e estudo somam **68 h 59 min 24 s** nominais. Reservar cerca de quatro dias
+  a partir da liberação da VIX para incluir preparação e validação. Recalcular a
+  previsão se o novo limite mudar. O piloto fica fora da análise.
+
+  **Implementação e controles na Brisingr**
+
+  - [x] Implementar U com sorteios uniformes independentes, com reposição, por grupo.
+    Preservar em R a seleção inicial sem reposição, a pontuação das candidatas mesmo
+    rejeitadas e os parâmetros B e δ. Manter R como padrão e preservar a sequência
+    de sorteios do controle atual.
+  - [x] Implementar K inspirado em [Kiefer et al.](referencias/ALNS_Kiefer.pdf), § 3.1.1
+    e Tabela 3. Iniciar pesos em 1 e atualizar a cada 100 iterações com fator 0,16.
+    Atribuir 30 ao novo melhor global, 15 à melhora da corrente aceita pela primeira
+    vez, 18 à piora aceita pela primeira vez e zero nos demais casos. Registrar soluções
+    já aceitas e tempos dos reparos. Normalizar a recompensa média dos reparos pela
+    razão entre os tempos médios da referência e do operador. Usar `2stage_best_repair`
+    na UFES e `greedy_repair` no ITC. Manter o peso de operadores sem uso e a razão
+    neutra até que ambos os tempos estejam disponíveis. Suavizar os tempos com 0,16.
+  - [x] Implementar reaquecimento exclusivamente térmico nos dois modelos. Revisar o
+    [Reheater da UFES](../timetable/solver/alns/ufes/features.py). **Regra a conferir no piloto.**
+    Permitir um único disparo entre 40% e 80% do tempo de busca, após 20% do tempo total
+    de busca sem melhorar a melhor grade factível. Usar `T_nova = √(T₀ × T_atual)`
+    e retomar a mesma taxa geométrica. Preservar pesos, probabilidades, tamanho
+    da remoção, grade corrente e melhor grade. Distinguir essa regra da de Kiefer,
+    que também restaura o limite de remoção (§ 3.1.4 e Tabela 11).
+  - [x] Testar seletores, recompensas, limites do reaquecimento, validação das grades,
+    interrupção e retomada. Conferir Toy, regressão de 740 iterações e sorteios do ALNS
+    original. Na Brisingr, as 20 iniciais foram verificadas e houve buscas curtas
+    com as seis variantes em cada problema. A regressão Toy reproduziu FO de 40 a 35,
+    a trajetória e os 46.098 sorteios, tanto no controle como em R instrumentado.
+
+  **Execução do pacote na VIX**
+
+  - [x] Preparar um lançador com modos de conferência, piloto, execução, consulta de
+    progresso, retomada e ciclo completo. Conferir Python 3.11.9, dependências, máquina
+    livre, revisão e sementes. Executar uma busca por vez, com uma thread. Validar e
+    medir localmente a construção da mesma inicial por instância e incluir seu custo
+    no limite. Fixar por problema os parâmetros comuns já selecionados, operadores,
+    penalidades, horizonte e resfriamento de base. Registrar a origem da configuração
+    e a possível vantagem de R por ter sido a variante sintonizada.
+  - [ ] Na VIX, armar o observador em uma pasta exclusiva fora do checkout, com
+    `iniciar_ablacao_alns.bat aguardar "%CD%"` a partir da raiz da fila.
+    O [guia da ablação](../PTH_ABLACAO/README.md) informa o caminho do benchmark
+    oficial já localizado na máquina e como consultar o estado ou retomar a espera.
+  - [ ] Aguardar o coordenador certificar as 120 buscas UFES e as 210 ITC, liberar
+    sua trava e registrar a conclusão. O observador confere os cinco manifestos e
+    audita as sementes no acervo da VIX antes de iniciar a coleta. Preservar a
+    pasta inteira, inclusive `PTH_ABLACAO/outputs/`.
+  - [ ] Fazer piloto técnico separado com três sementes próprias por variante em
+    instâncias representativas dos dois problemas. Conferir cálculos, prazos e
+    disparos do reaquecimento. Parar para diagnóstico se houver inconsistência,
+    falha de validação ou nenhum disparo em todo o piloto. Não escolher parâmetros
+    pelo desempenho das variantes. Congelar o protocolo antes das 1.200 buscas.
+    Preservar recibos válidos na retomada e validar as grades com os avaliadores
+    do projeto e o validador oficial do ITC.
+
+  **Análise e entrega para o COA 2027 e a dissertação**
+
+  - [ ] Registrar factibilidade, FO inicial e melhor FO factível no prazo, parcelas,
+    distância ao ótimo ou referência, trajetória, tempo até a melhor grade, iterações
+    por segundo, usos e probabilidades dos operadores, aceites, rejeições e pioras
+    aceitas. Nos reaquecimentos, registrar instante, temperaturas e melhor FO antes
+    e depois. Vincular cada busca à semente, parâmetros, ambiente, revisão e hashes.
+  - [ ] Analisar ITC e UFES separadamente. Relatar cobertura, média, mediana, desvio
+    padrão, extremos e efeitos pareados em pontos e percentuais quando definidos.
+    Usar a instância como unidade dos testes e a média das dez buscas por variante.
+    Usar Friedman por permutação e Wilcoxon bilateral exato com Holm a 5% dentro de
+    cada uma das três famílias por problema. Priorizar R × U, R × K e R+ × R.
+    Complementar com U+ × U, K+ × K e R+ × K+. Comparar os ganhos de reaquecimento
+    entre seletores por instância. Se faltar cobertura, descrever as ausências e a
+    qualidade condicional. Interpretar como análise de sensibilidade no treino.
+    Na UFES há seis instâncias. Mesmo sem empates, o menor p bilateral é 0,03125,
+    acima do primeiro limiar de Holm (0,01667). Enfatizar a direção e a magnitude dos
+    efeitos. As sementes reduzem o ruído sem aumentar o número de instâncias.
+    **Fecha com** matriz validada, relatório reproduzível e síntese para o artigo
+    e a dissertação.
 - [ ] **10. Fechar a revisão autoral e a submissão ao COA 2027.** Conferir contribuições,
   fontes, descrição dos métodos, limitações e linguagem em português e inglês.
   Confirmar categoria no ESS, autoria, ordem, afiliações, correspondente, ORCIDs e declarações
